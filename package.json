@@ -1,0 +1,10 @@
+{
+  "name": "pixel-agent",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "100% Pure Modular Pixel Agent Engine (24x28 16-bit chibi layer compositor + zero-dependency Web Component + PNG/GIF/SVG exporter).",
+  "scripts": {
+    "dev": "python3 -m http.server 8765"
+  }
+}

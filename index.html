@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Agent — Modular Pixel Engine Studio</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131926;
+      --surface-2: #1a2233;
+      --border: #263147;
+      --border-hi: #3b4c6e;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 8% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(700px 500px at 94% 0%, rgba(34, 211, 238, 0.11), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 15, 23, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #22d3ee, #6366f1);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 15px;
+      color: #090d16;
+    }
+
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 140ms ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 12px 0;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    /* Preset mini cards */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .preset-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--text);
+      transition: 130ms ease;
+    }
+    .preset-card:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+    .preset-card.selected {
+      border-color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.08);
+    }
+    .preset-card canvas { image-rendering: pixelated; }
+    .preset-card span {
+      font-size: 10px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.2;
+      color: var(--muted);
+    }
+    .preset-card.selected span { color: var(--text); }
+
+    /* Controls */
+    .control-group { margin-bottom: 12px; }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 110ms ease;
+    }
+    .pill:hover { border-color: var(--border-hi); }
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .color-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 100ms ease;
+    }
+    .swatch:hover { transform: scale(1.14); }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+
+    input[type="color"] {
+      width: 26px;
+      height: 22px;
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 6px;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent-2); }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent-2); }
+
+    .seed-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn.active, .mini-btn:hover { color: #fff; border-color: var(--accent-2); }
+
+    /* Stage */
+    .stage-box {
+      position: relative;
+      min-height: 300px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 16px 20px;
+      overflow: hidden;
+    }
+
+    .stage-bg-checker {
+      background-color: #151c2a;
+      background-image:
+        linear-gradient(45deg, #1d2638 25%, transparent 25%),
+        linear-gradient(-45deg, #1d2638 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1d2638 75%),
+        linear-gradient(-45deg, transparent 75%, #1d2638 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    .stage-bg-grass {
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 16px, transparent 16px, transparent 32px),
+        linear-gradient(180deg, #1d3557 0%, #1d3557 58%, #2e6b45 58%, #245738 100%);
+    }
+
+    .stage-bg-light {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+
+    .stage-meta {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent-2);
+      background: rgba(11, 15, 23, 0.78);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stage-toolbar {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 4px;
+    }
+
+    /* Layer Stack Inspector */
+    .layer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 8px;
+    }
+
+    .layer-tile {
+      background: #0e1420;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: 120ms ease;
+    }
+    .layer-tile:hover { border-color: var(--border-hi); }
+    .layer-tile.off { opacity: 0.36; border-style: dashed; }
+    .layer-tile canvas {
+      image-rendering: pixelated;
+      background: rgba(255,255,255,0.02);
+      border-radius: 6px;
+    }
+    .layer-tile .lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.25;
+    }
+    .layer-tile:not(.off) .lbl { color: var(--text); }
+
+    /* Filmstrip */
+    .filmstrip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px;
+      background: #0d121d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .film-frame {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .film-frame canvas { image-rendering: pixelated; }
+    .film-frame span { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+    /* Export bar & Code box */
+    .export-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-secondary {
+      border: 1px solid var(--border-hi);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--accent-2); color: #fff; }
+
+    .code-box {
+      margin-top: 12px;
+      background: #090d14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #a5f3fc;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Seed Gallery */
+    .seed-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .seed-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: 140ms ease;
+    }
+    .seed-card:hover {
+      border-color: var(--accent-2);
+      transform: translateY(-2px);
+    }
+    .seed-id {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+    .seed-meta {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Virtual Office */
+    .office-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: 12px;
+      border: 2px solid var(--border-hi);
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 48px, transparent 48px 96px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 48px, transparent 48px 96px),
+        linear-gradient(180deg, #1b2436 0%, #1b2436 32%, #242e42 32%, #1e2738 100%);
+    }
+
+    .office-wall-trim {
+      position: absolute;
+      top: 32%;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: #111827;
+      border-top: 2px solid #334155;
+    }
+
+    .office-window {
+      position: absolute;
+      top: 16px;
+      width: 120px;
+      height: 68px;
+      border: 4px solid #334155;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #1e3a8a 0%, #38bdf8 100%);
+      box-shadow: inset 0 0 0 2px #0f172a;
+    }
+    .office-window::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 3px;
+      background: #334155;
+      transform: translateX(-50%);
+    }
+
+    .office-desk {
+      position: absolute;
+      width: 96px;
+      height: 44px;
+      background: #7c4d2b;
+      border: 3px solid #2b180e;
+      border-radius: 4px;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.35), inset 0 4px 0 #9a653c;
+    }
+    .office-desk::before {
+      content: '';
+      position: absolute;
+      left: 30px; top: -14px;
+      width: 32px; height: 20px;
+      background: #0f172a;
+      border: 3px solid #64748b;
+      border-radius: 2px;
+      box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.55);
+    }
+
+    .office-actor {
+      position: absolute;
+      bottom: 0;
+      transform: translateX(-50%);
+      cursor: pointer;
+    }
+    .office-actor:hover {
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.6));
+    }
+
+    .office-tag {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin-top: -4px;
+    }
+
+    .widget-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .agent-widget {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid var(--accent-2);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: 180ms ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">MP</div>
+        <div>
+          <h1>Pixel Agent — Modular Pixel Engine</h1>
+          <p>100% Pure Layer Assembly (24×28 Native Grid) • Zero PNG Assets • Hue-Shifted 16-bit Palettes</p>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="studio">1. Modular Studio & Layers</button>
+        <button class="tab-btn" data-tab="seeds">2. Infinite Seed Gallery</button>
+        <button class="tab-btn" data-tab="office">3. Virtual Office & Widgets</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== TAB 1: MODULAR STUDIO & LAYER INSPECTOR ==================== -->
+    <section id="view-studio" class="view active">
+      <div class="studio-grid">
+        <!-- Left Column: Modular Layer Composer -->
+        <div class="card">
+          <div class="card-title">
+            <span>Presets (6 Sample Archetypes + 2 Bonus)</span>
+            <button class="mini-btn" id="btn-randomize">🎲 Randomize</button>
+          </div>
+          <div id="preset-grid" class="preset-grid"></div>
+
+          <div class="seed-row">
+            <input type="text" id="seed-input" placeholder="Nhập seed bất kỳ (VD: agent-alpha-01)..." />
+            <button class="btn-secondary" id="btn-apply-seed" style="white-space:nowrap">Sinh từ Seed</button>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:12px 0" />
+
+          <div class="control-group">
+            <div class="control-label"><span>Skin Tone (Hue-Shifted 5-Tone Ramp)</span></div>
+            <div id="ctrl-skin" class="color-row"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Hair Style (Front + Back + Side Layers)</span></div>
+            <div id="ctrl-hair" class="pill-row"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Hair Color</span></div>
+            <div id="ctrl-hair-color" class="color-row"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Eyes & Expression</span></div>
+            <div id="ctrl-eyes" class="pill-row"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Outfit Style</span></div>
+            <div id="ctrl-outfit" class="pill-row"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Outfit Color</span></div>
+            <div id="ctrl-outfit-color" class="color-row"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Pants Color</span></div>
+            <div id="ctrl-pants-color" class="color-row"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Face Accessory (Slot 09)</span></div>
+            <div id="ctrl-face-acc" class="pill-row"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Headgear (Slot 10)</span></div>
+            <div id="ctrl-headgear" class="pill-row"></div>
+          </div>
+
+          <div class="control-group" style="margin-bottom:0">
+            <div class="control-label"><span>Held Prop (Slot 11)</span></div>
+            <div id="ctrl-held" class="pill-row"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Stage, Layer Inspector, Filmstrip, Export -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-title">
+              <span>Live Modular Compositor (&lt;pixel-agent&gt;)</span>
+              <span style="font-family:var(--mono);color:var(--green)">0 KB Image Assets</span>
+            </div>
+
+            <div id="main-stage" class="stage-box stage-bg-checker">
+              <div class="stage-meta" id="stage-meta">24×28 native • 12 modular layers • 5x scale</div>
+              <div class="stage-toolbar">
+                <button class="mini-btn active" data-stage-bg="stage-bg-checker">Checker</button>
+                <button class="mini-btn" data-stage-bg="stage-bg-grass">RPG</button>
+                <button class="mini-btn" data-stage-bg="stage-bg-light">Light</button>
+              </div>
+              <pixel-agent id="main-player" preset="dev-headphones" state="working" scale="5" bubble="Đang phân tích code..."></pixel-agent>
+            </div>
+
+            <div class="control-group" style="margin-top:14px">
+              <div class="control-label"><span>Animation State Machine</span><span id="state-badge" style="color:var(--accent-2);font-family:var(--mono)">working</span></div>
+              <div id="ctrl-states" class="pill-row"></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 140px 140px;gap:12px;align-items:end">
+              <div>
+                <div class="control-label"><span>Speech Bubble</span></div>
+                <input type="text" id="ctrl-bubble" value="Đang phân tích code..." placeholder="Nhập bóng thoại..." />
+              </div>
+              <div>
+                <div class="control-label"><span>Scale</span><span id="scale-val" style="font-family:var(--mono)">5x</span></div>
+                <input type="range" id="ctrl-scale" min="3" max="8" step="1" value="5" />
+              </div>
+              <div>
+                <div class="control-label"><span>Speed</span><span id="fps-val" style="font-family:var(--mono)">1.0x</span></div>
+                <input type="range" id="ctrl-fps" min="0.5" max="2" step="0.25" value="1" />
+              </div>
+            </div>
+
+            <div class="export-bar">
+              <button class="btn-primary" id="btn-export-gif">Export Animated GIF</button>
+              <button class="btn-secondary" id="btn-export-png">Export 13-Frame PNG Sheet</button>
+              <button class="btn-secondary" id="btn-export-svg">Export Crisp Pixel SVG</button>
+              <button class="btn-secondary" id="btn-export-json">Export JSON Config</button>
+              <button class="btn-secondary" id="btn-copy-html">Copy &lt;pixel-agent&gt; HTML</button>
+            </div>
+
+            <div class="code-box" id="embed-code"></div>
+          </div>
+
+          <!-- Exploded 12-Layer Stack Inspector -->
+          <div class="card">
+            <div class="card-title">
+              <span>Exploded Layer Stack Inspector (Click any layer to toggle on/off)</span>
+              <button class="mini-btn" id="btn-reset-layers">Show All 12 Layers</button>
+            </div>
+            <div id="layer-grid" class="layer-grid"></div>
+          </div>
+
+          <!-- Live 13-Frame Procedural Filmstrip -->
+          <div class="card">
+            <div class="card-title">
+              <span>Live Procedural 13-Frame Pose Strip (Rendered on-the-fly from layers)</span>
+              <span style="font-family:var(--mono);color:var(--accent-2)">100% Pixel-Aligned</span>
+            </div>
+            <div id="filmstrip" class="filmstrip"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: INFINITE SEED GALLERY ==================== -->
+    <section id="view-seeds" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>Deterministic Infinite Agent Generator (&lt;pixel-agent seed="..."&gt;)</span>
+          <span style="font-family:var(--mono);color:var(--green)">Click any agent to open in Studio</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input type="text" id="gallery-prefix" value="agent-" style="max-width:220px" placeholder="Prefix (e.g. swarm-)" />
+          <button class="btn-primary" id="btn-regen-gallery">🎲 Generate 16 New Seeds</button>
+          <div id="gallery-state-pills" class="pill-row"></div>
+        </div>
+        <div id="seed-gallery" class="seed-gallery"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: VIRTUAL OFFICE & WIDGETS ==================== -->
+    <section id="view-office" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>100% Modular Virtual AI Office (6 Pure-Layer Agents)</span>
+          <span style="font-family:var(--mono);color:var(--muted)">Click any agent to ping them!</span>
+        </div>
+
+        <div class="pill-row" style="margin-bottom:12px">
+          <button class="btn-primary" data-scenario="sprint">⚡ Sprint Coding</button>
+          <button class="btn-secondary" data-scenario="research">🔍 Deep Research</button>
+          <button class="btn-secondary" data-scenario="ship">🎉 Ship Release</button>
+          <button class="btn-secondary" data-scenario="bug">🚨 Prod Alert!</button>
+          <button class="btn-secondary" data-scenario="break">☕ Nap / Break</button>
+          <button class="btn-secondary" data-scenario="roam">🚶 Free Roam</button>
+        </div>
+
+        <div id="office-floor" class="office-canvas-wrap">
+          <div class="office-window" style="left:8%"></div>
+          <div class="office-window" style="left:44%"></div>
+          <div class="office-window" style="right:8%"></div>
+          <div class="office-wall-trim"></div>
+
+          <div class="office-desk" style="left:11%;top:42%"></div>
+          <div class="office-desk" style="left:44%;top:42%"></div>
+          <div class="office-desk" style="right:11%;top:42%"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div class="card-title">
+          <span>Drop-in AI Dashboard Status Widgets (&lt;pixel-agent&gt; Zero-Asset Embeds)</span>
+          <span style="font-family:var(--mono);color:var(--green)">scale="3"</span>
+        </div>
+        <div class="widget-grid">
+          <div class="agent-widget">
+            <pixel-agent preset="dev-headphones" state="working" scale="3"></pixel-agent>
+            <div>
+              <div style="font-weight:700;font-size:13px"><span class="status-dot" style="background:var(--accent-2)"></span>Code Agent</div>
+              <div style="font-size:12px;color:var(--muted)">Refactoring auth middleware...</div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--accent-2);margin-top:4px">preset="dev-headphones"</div>
+            </div>
+          </div>
+          <div class="agent-widget">
+            <pixel-agent preset="scholar-glasses" state="thinking" scale="3"></pixel-agent>
+            <div>
+              <div style="font-weight:700;font-size:13px"><span class="status-dot" style="background:var(--amber)"></span>Research Agent</div>
+              <div style="font-size:12px;color:var(--muted)">Reading 18 documentation pages...</div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--amber);margin-top:4px">preset="scholar-glasses"</div>
+            </div>
+          </div>
+          <div class="agent-widget">
+            <pixel-agent preset="cyber-mage" state="celebrate" scale="3"></pixel-agent>
+            <div>
+              <div style="font-weight:700;font-size:13px"><span class="status-dot" style="background:var(--green)"></span>Prompt Wizard</div>
+              <div style="font-size:12px;color:var(--muted)">All 64 evals passed!</div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--green);margin-top:4px">preset="cyber-mage"</div>
+            </div>
+          </div>
+          <div class="agent-widget">
+            <pixel-agent seed="ci-guard-99" state="error" scale="3"></pixel-agent>
+            <div>
+              <div style="font-weight:700;font-size:13px"><span class="status-dot" style="background:var(--rose)"></span>Seeded CI Guard</div>
+              <div style="font-size:12px;color:var(--muted)">Build failed on lint check</div>
+              <div style="font-family:var(--mono);font-size:10px;color:var(--rose);margin-top:4px">seed="ci-guard-99"</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">Done!</div>
+
+  <script type="module">
+    import './src/pixel-agent.js';
+    import {
+      GRID_W,
+      GRID_H,
+      CANVAS_W,
+      CANVAS_H,
+      LAYER_DEFS,
+      PRESET_CHARACTERS,
+      CANONICAL_POSES,
+      STATE_ANIMATIONS,
+      SKIN_PALETTES,
+      HAIR_SWATCHES,
+      OUTFIT_SWATCHES,
+      PANTS_SWATCHES,
+      HAIR_STYLES,
+      OUTFIT_STYLES,
+      EYE_STYLES,
+      FACE_ACCESSORIES,
+      HEADGEAR_STYLES,
+      HELD_ITEMS,
+      generateAgentFromSeed,
+      renderModularAgent,
+      renderIsolatedLayer,
+    } from './src/modular-engine.js';
+    import {
+      exportSpriteSheetPNG,
+      exportMetadataJSON,
+      exportAnimatedGIF,
+      exportPixelSVG,
+    } from './src/exporter.js';
+
+    const ALL_STATES = [
+      { id: 'idle', label: 'Idle' },
+      { id: 'walk-right', label: 'Walk →' },
+      { id: 'walk-left', label: '← Walk' },
+      { id: 'working', label: 'Working' },
+      { id: 'thinking', label: 'Thinking' },
+      { id: 'celebrate', label: 'Celebrate' },
+      { id: 'alert', label: 'Alert' },
+      { id: 'error', label: 'Error' },
+      { id: 'sleeping', label: 'Sleeping' },
+    ];
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tabId}`));
+    }
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ==================== STUDIO STATE ====================
+    const mainPlayer = document.getElementById('main-player');
+    const studio = {
+      activePreset: 'dev-headphones',
+      activeSeed: '',
+      config: { ...PRESET_CHARACTERS['dev-headphones'].config },
+      state: 'working',
+      bubble: 'Đang phân tích code...',
+      scale: 5,
+      fps: 1,
+      visibleLayers: Object.fromEntries(LAYER_DEFS.map((l) => [l.id, true])),
+    };
+
+    function updateEmbedCode() {
+      const attrs = [];
+      if (studio.activeSeed) {
+        attrs.push(`seed="${studio.activeSeed}"`);
+      } else if (studio.activePreset) {
+        attrs.push(`preset="${studio.activePreset}"`);
+      } else {
+        attrs.push(
+          `skin="${studio.config.skin}"`,
+          `hair="${studio.config.hair}"`,
+          `hair-color="${studio.config.hairColor}"`,
+          `eyes="${studio.config.eyes}"`,
+          `outfit="${studio.config.outfit}"`,
+          `outfit-color="${studio.config.outfitColor}"`,
+          `pants-color="${studio.config.pantsColor}"`
+        );
+        if (studio.config.faceAcc !== 'none') attrs.push(`face-acc="${studio.config.faceAcc}"`);
+        if (studio.config.headgear !== 'none') attrs.push(`headgear="${studio.config.headgear}"`);
+        if (studio.config.heldItem !== 'none') attrs.push(`held-item="${studio.config.heldItem}"`);
+      }
+      attrs.push(`state="${studio.state}"`, `scale="${studio.scale}"`);
+      if (studio.fps !== 1) attrs.push(`fps-multiplier="${studio.fps}"`);
+      if (studio.bubble.trim()) attrs.push(`bubble="${studio.bubble.replace(/"/g, '&quot;')}"`);
+      document.getElementById('embed-code').textContent = `<pixel-agent ${attrs.join(' ')}></pixel-agent>`;
+    }
+
+    function applyStudio() {
+      // Clear preset/seed attributes so explicit modular attributes drive live preview
+      mainPlayer.removeAttribute('preset');
+      mainPlayer.removeAttribute('seed');
+      mainPlayer.setAttribute('skin', studio.config.skin);
+      mainPlayer.setAttribute('hair', studio.config.hair);
+      mainPlayer.setAttribute('hair-color', studio.config.hairColor);
+      mainPlayer.setAttribute('eyes', studio.config.eyes);
+      mainPlayer.setAttribute('iris-color', studio.config.irisColor || '#4a2e23');
+      mainPlayer.setAttribute('outfit', studio.config.outfit);
+      mainPlayer.setAttribute('outfit-color', studio.config.outfitColor);
+      mainPlayer.setAttribute('pants-color', studio.config.pantsColor);
+      mainPlayer.setAttribute('shoes-color', studio.config.shoesColor || '#7a4b2a');
+      mainPlayer.setAttribute('face-acc', studio.config.faceAcc);
+      mainPlayer.setAttribute('headgear', studio.config.headgear);
+      mainPlayer.setAttribute('held-item', studio.config.heldItem);
+      mainPlayer.setAttribute('state', studio.state);
+      mainPlayer.setAttribute('scale', String(studio.scale));
+      mainPlayer.setAttribute('fps-multiplier', String(studio.fps));
+      if (studio.bubble.trim()) mainPlayer.setAttribute('bubble', studio.bubble);
+      else mainPlayer.removeAttribute('bubble');
+      mainPlayer.setVisibleLayers(studio.visibleLayers);
+
+      const activeLayerCount = Object.values(studio.visibleLayers).filter(Boolean).length;
+      document.getElementById('state-badge').textContent = studio.state;
+      document.getElementById('stage-meta').textContent =
+        `24×28 native • ${activeLayerCount}/12 layers • ${studio.scale}x (${CANVAS_W * studio.scale}×${CANVAS_H * studio.scale}px)`;
+
+      updateEmbedCode();
+      renderLayerInspector();
+      renderFilmstrip();
+    }
+
+    // ==================== PRESET CARDS ====================
+    function renderPresetCards() {
+      const grid = document.getElementById('preset-grid');
+      grid.innerHTML = '';
+      Object.values(PRESET_CHARACTERS).forEach((p) => {
+        const btn = document.createElement('button');
+        btn.className = 'preset-card' + (studio.activePreset === p.id ? ' selected' : '');
+        const c = document.createElement('canvas');
+        c.width = CANVAS_W * 2;
+        c.height = CANVAS_H * 2;
+        c.style.width = `${CANVAS_W * 2}px`;
+        c.style.height = `${CANVAS_H * 2}px`;
+        const off = document.createElement('canvas');
+        off.width = CANVAS_W;
+        off.height = CANVAS_H;
+        renderModularAgent(off.getContext('2d'), { config: p.config, state: 'idle', showShadow: true, showFx: false }, 'idle_0', 0);
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(off, 0, 0, c.width, c.height);
+
+        const lbl = document.createElement('span');
+        lbl.textContent = p.name;
+        btn.append(c, lbl);
+        btn.onclick = () => {
+          studio.activePreset = p.id;
+          studio.activeSeed = '';
+          studio.config = { ...p.config };
+          document.getElementById('seed-input').value = '';
+          renderAllControls();
+          applyStudio();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    // ==================== COMPOSER CONTROLS ====================
+    function renderPills(containerId, items, key) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      items.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.className = 'pill' + (studio.config[key] === item.id ? ' active' : '');
+        btn.textContent = item.label;
+        btn.onclick = () => {
+          studio.activePreset = '';
+          studio.activeSeed = '';
+          studio.config[key] = item.id;
+          renderAllControls();
+          applyStudio();
+        };
+        el.appendChild(btn);
+      });
+    }
+
+    function renderSkinSwatches() {
+      const el = document.getElementById('ctrl-skin');
+      el.innerHTML = '';
+      Object.entries(SKIN_PALETTES).forEach(([id, pal]) => {
+        const sw = document.createElement('button');
+        sw.className = 'swatch' + (studio.config.skin === id ? ' active' : '');
+        sw.style.background = pal.m;
+        sw.title = pal.label;
+        sw.onclick = () => {
+          studio.activePreset = '';
+          studio.activeSeed = '';
+          studio.config.skin = id;
+          renderAllControls();
+          applyStudio();
+        };
+        el.appendChild(sw);
+      });
+    }
+
+    function renderColorSwatches(containerId, swatches, key) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      swatches.forEach((hex) => {
+        const sw = document.createElement('button');
+        sw.className = 'swatch' + (studio.config[key].toLowerCase() === hex.toLowerCase() ? ' active' : '');
+        sw.style.background = hex;
+        sw.onclick = () => {
+          studio.activePreset = '';
+          studio.activeSeed = '';
+          studio.config[key] = hex;
+          renderAllControls();
+          applyStudio();
+        };
+        el.appendChild(sw);
+      });
+      const picker = document.createElement('input');
+      picker.type = 'color';
+      picker.value = studio.config[key];
+      picker.oninput = (e) => {
+        studio.activePreset = '';
+        studio.activeSeed = '';
+        studio.config[key] = e.target.value;
+        applyStudio();
+      };
+      el.appendChild(picker);
+    }
+
+    function renderStatePills() {
+      const el = document.getElementById('ctrl-states');
+      el.innerHTML = '';
+      ALL_STATES.forEach((st) => {
+        const btn = document.createElement('button');
+        btn.className = 'pill' + (studio.state === st.id ? ' active' : '');
+        btn.textContent = st.label;
+        btn.onclick = () => {
+          studio.state = st.id;
+          renderStatePills();
+          applyStudio();
+        };
+        el.appendChild(btn);
+      });
+    }
+
+    function renderAllControls() {
+      renderPresetCards();
+      renderSkinSwatches();
+      renderPills('ctrl-hair', HAIR_STYLES, 'hair');
+      renderColorSwatches('ctrl-hair-color', HAIR_SWATCHES, 'hairColor');
+      renderPills('ctrl-eyes', EYE_STYLES, 'eyes');
+      renderPills('ctrl-outfit', OUTFIT_STYLES, 'outfit');
+      renderColorSwatches('ctrl-outfit-color', OUTFIT_SWATCHES, 'outfitColor');
+      renderColorSwatches('ctrl-pants-color', PANTS_SWATCHES, 'pantsColor');
+      renderPills('ctrl-face-acc', FACE_ACCESSORIES, 'faceAcc');
+      renderPills('ctrl-headgear', HEADGEAR_STYLES, 'headgear');
+      renderPills('ctrl-held', HELD_ITEMS, 'heldItem');
+      renderStatePills();
+    }
+
+    // ==================== EXPLODED LAYER STACK INSPECTOR ====================
+    function renderLayerInspector() {
+      const grid = document.getElementById('layer-grid');
+      grid.innerHTML = '';
+      const samplePose = (STATE_ANIMATIONS[studio.state]?.frames?.[0]) || 'idle_0';
+
+      LAYER_DEFS.forEach((layer) => {
+        const tile = document.createElement('button');
+        tile.className = 'layer-tile' + (studio.visibleLayers[layer.id] ? '' : ' off');
+
+        const c = document.createElement('canvas');
+        c.width = CANVAS_W * 2;
+        c.height = CANVAS_H * 2;
+        const off = document.createElement('canvas');
+        off.width = CANVAS_W;
+        off.height = CANVAS_H;
+        renderIsolatedLayer(off.getContext('2d'), layer.id, studio.config, samplePose, studio.state, 1);
+
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(off, 0, 0, c.width, c.height);
+
+        const lbl = document.createElement('div');
+        lbl.className = 'lbl';
+        lbl.textContent = layer.label;
+
+        tile.append(c, lbl);
+        tile.onclick = () => {
+          studio.visibleLayers[layer.id] = !studio.visibleLayers[layer.id];
+          applyStudio();
+        };
+        grid.appendChild(tile);
+      });
+    }
+
+    // ==================== 13-FRAME PROCEDURAL FILMSTRIP ====================
+    function renderFilmstrip() {
+      const strip = document.getElementById('filmstrip');
+      strip.innerHTML = '';
+      CANONICAL_POSES.forEach((poseName, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'film-frame';
+        const c = document.createElement('canvas');
+        c.width = CANVAS_W * 2;
+        c.height = CANVAS_H * 2;
+        const off = document.createElement('canvas');
+        off.width = CANVAS_W;
+        off.height = CANVAS_H;
+        renderModularAgent(
+          off.getContext('2d'),
+          {
+            config: studio.config,
+            state: poseName.startsWith('react') ? 'celebrate' : 'idle',
+            visibleLayers: studio.visibleLayers,
+            showShadow: true,
+            showFx: false,
+          },
+          poseName,
+          idx
+        );
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(off, 0, 0, c.width, c.height);
+
+        const lbl = document.createElement('span');
+        lbl.textContent = poseName;
+        wrap.append(c, lbl);
+        strip.appendChild(wrap);
+      });
+    }
+
+    // ==================== STUDIO INTERACTIONS & EXPORTS ====================
+    document.getElementById('btn-randomize').onclick = () => {
+      const seed = 'agent-' + Math.floor(1000 + Math.random() * 9000);
+      studio.activePreset = '';
+      studio.activeSeed = seed;
+      studio.config = generateAgentFromSeed(seed);
+      document.getElementById('seed-input').value = seed;
+      renderAllControls();
+      applyStudio();
+    };
+
+    document.getElementById('btn-apply-seed').onclick = () => {
+      const val = document.getElementById('seed-input').value.trim();
+      if (!val) return;
+      studio.activePreset = '';
+      studio.activeSeed = val;
+      studio.config = generateAgentFromSeed(val);
+      renderAllControls();
+      applyStudio();
+      showToast(`Generated modular agent from seed "${val}"`);
+    };
+
+    document.getElementById('btn-reset-layers').onclick = () => {
+      LAYER_DEFS.forEach((l) => { studio.visibleLayers[l.id] = true; });
+      applyStudio();
+    };
+
+    document.getElementById('ctrl-bubble').addEventListener('input', (e) => {
+      studio.bubble = e.target.value;
+      applyStudio();
+    });
+    document.getElementById('ctrl-scale').addEventListener('input', (e) => {
+      studio.scale = Number(e.target.value);
+      document.getElementById('scale-val').textContent = `${studio.scale}x`;
+      applyStudio();
+    });
+    document.getElementById('ctrl-fps').addEventListener('input', (e) => {
+      studio.fps = Number(e.target.value);
+      document.getElementById('fps-val').textContent = `${studio.fps.toFixed(2).replace(/\.00$/, '.0')}x`;
+      applyStudio();
+    });
+
+    document.querySelectorAll('[data-stage-bg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-stage-bg]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const stage = document.getElementById('main-stage');
+        stage.classList.remove('stage-bg-checker', 'stage-bg-grass', 'stage-bg-light');
+        stage.classList.add(btn.dataset.stageBg);
+      });
+    });
+
+    document.getElementById('btn-export-gif').onclick = () => {
+      const frames = mainPlayer.engine.captureFrames('state');
+      const anim = STATE_ANIMATIONS[studio.state] || STATE_ANIMATIONS.idle;
+      exportAnimatedGIF(frames, anim.fps * studio.fps, `modular-agent-${studio.state}.gif`, 4);
+      showToast(`Exported modular-agent-${studio.state}.gif!`);
+    };
+
+    document.getElementById('btn-export-png').onclick = async () => {
+      const frames = mainPlayer.engine.captureFrames('sheet');
+      await exportSpriteSheetPNG(frames, 'modular-agent-sheet-2x.png', 2);
+      showToast('Exported 13-frame transparent Sprite Sheet PNG (48×64 per frame)!');
+    };
+
+    document.getElementById('btn-export-svg').onclick = () => {
+      const [single] = mainPlayer.engine.captureFrames('single');
+      exportPixelSVG(single, `modular-agent-${studio.state}.svg`, 8);
+      showToast('Exported crisp Pixel Vector SVG!');
+    };
+
+    document.getElementById('btn-export-json').onclick = () => {
+      exportMetadataJSON(
+        {
+          engine: 'pixel-agent-modular',
+          grid: { w: GRID_W, h: GRID_H },
+          preset: studio.activePreset || null,
+          seed: studio.activeSeed || null,
+          config: studio.config,
+          animations: STATE_ANIMATIONS,
+        },
+        'modular-agent-config.json'
+      );
+      showToast('Exported modular-agent-config.json!');
+    };
+
+    document.getElementById('btn-copy-html').onclick = () => {
+      navigator.clipboard?.writeText(document.getElementById('embed-code').textContent);
+      showToast('Copied <pixel-agent> HTML snippet!');
+    };
+
+    // ==================== TAB 2: INFINITE SEED GALLERY ====================
+    let gallerySeedOffset = 1;
+    let galleryState = 'idle';
+
+    function renderGalleryStatePills() {
+      const el = document.getElementById('gallery-state-pills');
+      el.innerHTML = '';
+      ['idle', 'working', 'thinking', 'celebrate', 'walk-right'].forEach((st) => {
+        const btn = document.createElement('button');
+        btn.className = 'pill' + (galleryState === st ? ' active' : '');
+        btn.textContent = st;
+        btn.onclick = () => {
+          galleryState = st;
+          renderGalleryStatePills();
+          document.querySelectorAll('#seed-gallery pixel-agent').forEach((pa) => pa.setAttribute('state', st));
+        };
+        el.appendChild(btn);
+      });
+    }
+
+    function renderSeedGallery() {
+      const grid = document.getElementById('seed-gallery');
+      const prefix = document.getElementById('gallery-prefix').value.trim() || 'agent-';
+      grid.innerHTML = '';
+
+      for (let i = 0; i < 16; i++) {
+        const seed = `${prefix}${String(gallerySeedOffset + i).padStart(3, '0')}`;
+        const cfg = generateAgentFromSeed(seed);
+        const card = document.createElement('div');
+        card.className = 'seed-card';
+
+        const pa = document.createElement('pixel-agent');
+        pa.setAttribute('seed', seed);
+        pa.setAttribute('state', galleryState);
+        pa.setAttribute('scale', '3');
+
+        const idEl = document.createElement('div');
+        idEl.className = 'seed-id';
+        idEl.textContent = seed;
+
+        const meta = document.createElement('div');
+        meta.className = 'seed-meta';
+        meta.textContent = `${cfg.hair} • ${cfg.outfit}` + (cfg.headgear !== 'none' ? ` • ${cfg.headgear}` : '');
+
+        card.append(pa, idEl, meta);
+        card.onclick = () => {
+          studio.activePreset = '';
+          studio.activeSeed = seed;
+          studio.config = { ...cfg };
+          document.getElementById('seed-input').value = seed;
+          renderAllControls();
+          applyStudio();
+          switchTab('studio');
+          showToast(`Loaded "${seed}" into Modular Studio!`);
+        };
+        grid.appendChild(card);
+      }
+    }
+
+    document.getElementById('btn-regen-gallery').onclick = () => {
+      gallerySeedOffset += 16;
+      renderSeedGallery();
+    };
+    document.getElementById('gallery-prefix').addEventListener('change', () => {
+      gallerySeedOffset = 1;
+      renderSeedGallery();
+    });
+
+    // ==================== TAB 3: VIRTUAL OFFICE ====================
+    const officeFloor = document.getElementById('office-floor');
+    const officeActors = [
+      { label: 'Alex (Dev)',     attrs: { preset: 'dev-headphones', scale: '3' }, x: 16, y: 36, deskX: 16, deskY: 36, state: 'working', bubble: 'Coding API...' },
+      { label: 'Linh (Docs)',    attrs: { preset: 'scholar-glasses', scale: '3' }, x: 49, y: 36, deskX: 49, deskY: 36, state: 'thinking', bubble: 'Reading RFC...' },
+      { label: 'Kai (Scout)',    attrs: { preset: 'explorer-hat', scale: '3' }, x: 84, y: 36, deskX: 84, deskY: 36, state: 'working', bubble: 'Searching web...' },
+      { label: 'Nova (Lead)',    attrs: { preset: 'lead-silver', headgear: 'crown', scale: '3' }, x: 30, y: 12, deskX: 30, deskY: 12, state: 'walk-right', bubble: 'Checking sprint' },
+      { label: 'Rune (AI)',      attrs: { preset: 'cyber-mage', scale: '3' }, x: 64, y: 10, deskX: 64, deskY: 10, state: 'walk-left', bubble: 'Running evals!' },
+      { label: 'Seed #42',       attrs: { seed: 'office-bot-42', scale: '3' }, x: 48, y: 8, deskX: 48, deskY: 8, state: 'idle', bubble: 'Standing by' },
+    ];
+
+    officeActors.forEach((actor) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'office-actor';
+      wrap.style.left = `${actor.x}%`;
+      wrap.style.bottom = `${actor.y}%`;
+
+      const el = document.createElement('pixel-agent');
+      Object.entries(actor.attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      el.setAttribute('state', actor.state);
+      el.setAttribute('bubble', actor.bubble);
+
+      const tag = document.createElement('div');
+      tag.className = 'office-tag';
+      tag.textContent = actor.label;
+
+      wrap.append(el, tag);
+      wrap.onclick = () => {
+        actor.roaming = false;
+        actor.state = 'celebrate';
+        el.setState('celebrate', 'Sẵn sàng nhận lệnh!');
+        setTimeout(() => {
+          if (actor.state === 'celebrate') {
+            actor.state = 'idle';
+            el.setState('idle', '');
+          }
+        }, 2200);
+      };
+
+      actor.wrap = wrap;
+      actor.el = el;
+      actor.roaming = actor.state.startsWith('walk');
+      actor.targetX = 15 + Math.random() * 70;
+      officeFloor.appendChild(wrap);
+    });
+
+    const SCENARIOS = {
+      sprint: [
+        { state: 'working', bubble: 'Coding feature...', roam: false },
+        { state: 'working', bubble: 'Reviewing PR #24', roam: false },
+        { state: 'working', bubble: 'Indexing docs...', roam: false },
+        { state: 'thinking', bubble: 'Orchestrating...', roam: true },
+        { state: 'working', bubble: 'Tuning prompts!', roam: false },
+        { state: 'working', bubble: 'Running CI...', roam: false },
+      ],
+      research: [
+        { state: 'thinking', bubble: 'Analyzing graph...', roam: false },
+        { state: 'thinking', bubble: 'Comparing specs...', roam: false },
+        { state: 'walk-right', bubble: 'Scouting links...', roam: true },
+        { state: 'thinking', bubble: 'Synthesizing...', roam: false },
+        { state: 'working', bubble: 'Drafting memo...', roam: false },
+        { state: 'thinking', bubble: 'Cross-checking...', roam: false },
+      ],
+      ship: [
+        { state: 'celebrate', bubble: 'Shipped v2.0! 🚀', roam: false },
+        { state: 'celebrate', bubble: 'Zero bugs! 🎉', roam: false },
+        { state: 'celebrate', bubble: 'All green!', roam: false },
+        { state: 'celebrate', bubble: 'Great team!', roam: false },
+        { state: 'celebrate', bubble: 'Live on prod!', roam: false },
+        { state: 'celebrate', bubble: 'Woohoo!', roam: false },
+      ],
+      bug: [
+        { state: 'alert', bubble: '500 on /api!', roam: false },
+        { state: 'error', bubble: 'Trace found!', roam: false },
+        { state: 'alert', bubble: 'Scanning logs!', roam: false },
+        { state: 'alert', bubble: 'Rollback ready!', roam: false },
+        { state: 'error', bubble: 'Patching now!', roam: false },
+        { state: 'alert', bubble: 'Paging on-call!', roam: false },
+      ],
+      break: [
+        { state: 'sleeping', bubble: 'Zzz...', roam: false },
+        { state: 'sleeping', bubble: 'Power nap...', roam: false },
+        { state: 'idle', bubble: 'Coffee time ☕', roam: false },
+        { state: 'idle', bubble: 'Recharging...', roam: false },
+        { state: 'sleeping', bubble: 'Low power...', roam: false },
+        { state: 'idle', bubble: 'Chilling', roam: false },
+      ],
+      roam: [
+        { state: 'walk-right', bubble: 'Patrolling...', roam: true },
+        { state: 'walk-left', bubble: 'Walking around', roam: true },
+        { state: 'walk-left', bubble: 'Exploring...', roam: true },
+        { state: 'walk-right', bubble: 'Checking in', roam: true },
+        { state: 'walk-left', bubble: 'Stretching!', roam: true },
+        { state: 'walk-right', bubble: 'Roaming!', roam: true },
+      ],
+    };
+
+    document.querySelectorAll('[data-scenario]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const list = SCENARIOS[btn.dataset.scenario];
+        officeActors.forEach((actor, idx) => {
+          const s = list[idx % list.length];
+          actor.roaming = s.roam;
+          actor.state = s.state;
+          actor.el.setState(s.state, s.bubble);
+          if (!s.roam) {
+            actor.x = actor.deskX;
+            actor.y = actor.deskY;
+            actor.wrap.style.left = `${actor.x}%`;
+            actor.wrap.style.bottom = `${actor.y}%`;
+          } else {
+            actor.y = 6 + (idx % 3) * 8;
+            actor.wrap.style.bottom = `${actor.y}%`;
+            actor.targetX = 12 + Math.random() * 76;
+          }
+        });
+      });
+    });
+
+    let lastOfficeTick = performance.now();
+    function officeLoop(now) {
+      const dt = Math.min(0.08, (now - lastOfficeTick) / 1000);
+      lastOfficeTick = now;
+      officeActors.forEach((actor) => {
+        if (!actor.roaming) return;
+        const dx = actor.targetX - actor.x;
+        if (Math.abs(dx) < 1.2) {
+          actor.targetX = 10 + Math.random() * 80;
+          return;
+        }
+        const dir = dx > 0 ? 1 : -1;
+        actor.x += dir * dt * 11;
+        const desiredState = dir > 0 ? 'walk-right' : 'walk-left';
+        if (actor.state !== desiredState) {
+          actor.state = desiredState;
+          actor.el.setAttribute('state', desiredState);
+        }
+        actor.wrap.style.left = `${actor.x.toFixed(2)}%`;
+      });
+      requestAnimationFrame(officeLoop);
+    }
+    requestAnimationFrame(officeLoop);
+
+    // Boot Studio
+    renderAllControls();
+    applyStudio();
+    renderGalleryStatePills();
+    renderSeedGallery();
+  </script>
+</body>
+</html>
