@@ -3,7 +3,22 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "author": "luandnh",
   "description": "100% Pure Modular Pixel Agent Engine (24x28 16-bit chibi layer compositor + zero-dependency Web Component + PNG/GIF/SVG exporter).",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/luandnh/pixel-agent.git"
+  },
+  "keywords": [
+    "pixel-art",
+    "web-component",
+    "ai-agent",
+    "chibi",
+    "rpg",
+    "sprite-engine",
+    "zero-dependency"
+  ],
   "scripts": {
     "dev": "python3 -m http.server 8765"
   }
