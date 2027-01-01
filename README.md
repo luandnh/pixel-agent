@@ -14,6 +14,8 @@
 </p>
 
 <p align="center">
+  <a href="https://pixel-agent-sandy.vercel.app"><strong>▶ Live studio — pixel-agent-sandy.vercel.app</strong></a>
+  &nbsp;·&nbsp;
   <a href="README.vi.md">Đọc bằng tiếng Việt</a>
 </p>
 
@@ -76,7 +78,7 @@ npm run build     # → dist/  (index.html, studio/, src/, robots.txt — 13 fil
 npm run preview   # build + serve dist/ on http://localhost:8765
 ```
 
-**Vercel.** `vercel.json` is checked in, so importing this repo in the Vercel dashboard works with the defaults (framework *Other*, build command `node scripts/build-dist.mjs`, output `dist/`), or deploy from the CLI:
+**Vercel.** The studio is live at **[pixel-agent-sandy.vercel.app](https://pixel-agent-sandy.vercel.app)** (deployed with `vercel --prod`). `vercel.json` is checked in, so importing this repo in the Vercel dashboard works with the defaults (framework *Other*, build command `node scripts/build-dist.mjs`, output `dist/`), or deploy from the CLI:
 
 ```bash
 npx vercel          # preview deployment

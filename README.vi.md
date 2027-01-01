@@ -14,6 +14,8 @@
 </p>
 
 <p align="center">
+  <a href="https://pixel-agent-sandy.vercel.app"><strong>▶ Studio live — pixel-agent-sandy.vercel.app</strong></a>
+  &nbsp;·&nbsp;
   <a href="README.md">Read in English</a>
 </p>
 
@@ -76,7 +78,7 @@ npm run build     # → dist/  (index.html, studio/, src/, robots.txt — 13 fil
 npm run preview   # build rồi serve dist/ tại http://localhost:8765
 ```
 
-**Vercel.** Repo đã có sẵn `vercel.json`, nên chỉ cần import repo trong dashboard Vercel là chạy với cấu hình mặc định (framework *Other*, build `node scripts/build-dist.mjs`, output `dist/`), hoặc deploy bằng CLI:
+**Vercel.** Studio đang chạy tại **[pixel-agent-sandy.vercel.app](https://pixel-agent-sandy.vercel.app)** (deploy bằng `vercel --prod`). Repo đã có sẵn `vercel.json`, nên chỉ cần import repo trong dashboard Vercel là chạy với cấu hình mặc định (framework *Other*, build `node scripts/build-dist.mjs`, output `dist/`), hoặc deploy bằng CLI:
 
 ```bash
 npx vercel          # deploy bản preview
