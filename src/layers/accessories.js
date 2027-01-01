@@ -55,10 +55,6 @@ export function drawFaceAccessory(ctx, id, { isSide = false, headDy = 0 }) {
 
   if (id === 'glasses') {
     const pal = { K: '#1e2433', W: 'rgba(255,255,255,0.55)' };
-    const front = [
-      '......KKKK..KKKK........', // placeholder -> exact centered 24 chars below
-    ];
-    void front;
     const frontMap = [
       '......KKKKK..KKKKK......', // y=7  top rim (cols 6..10 & 13..17)
       '.....KW...KKKK...WK.....', // y=8  bridge cols 10..13

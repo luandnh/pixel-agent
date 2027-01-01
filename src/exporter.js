@@ -2,9 +2,9 @@
  * Pixel-Agent Zero-Dependency Asset Exporter
  * ------------------------------------------
  * Exports any assembled Modular Pixel Agent directly from the browser into:
- *   1. Crisp Transparent PNG Sprite Sheet (1x = 24×28, 2x = 48×56, or 4x = 96×112)
+ *   1. Crisp Transparent PNG Sprite Sheet (1x = 24×46, 2x = 48×92, or 4x = 96×184)
  *   2. Phaser / PixiJS / PixelAgent JSON Metadata
- *   3. Animated GIF89a (pure-JS LZW encoder with transparency)
+ *   3. Animated GIF89a (pure-JS LZW encoder with transparency, median-cut palette above 255 colors)
  *   4. Crisp Pixel Vector SVG (<svg shape-rendering="crispEdges"> with run-length merged <rect>s)
  */
 
@@ -55,7 +55,7 @@ export function exportMetadataJSON(metaObj, filename = 'pixel-agent.json') {
 export function canvasToPixelSVG(logicalCanvas, displayScale = 8) {
   const w = logicalCanvas.width;
   const h = logicalCanvas.height;
-  const ctx = logicalCanvas.getContext('2d', { willReadFrequently: true });
+  const ctx = logicalCanvas.getContext('2d');
   const { data } = ctx.getImageData(0, 0, w, h);
 
   const rects = [];
@@ -105,55 +105,145 @@ export function exportPixelSVG(logicalCanvas, filename = 'pixel-agent.svg', disp
 
 // ==================== PURE-JS ANIMATED GIF89a ENCODER ====================
 
-function buildGlobalPalette(framesRGBA) {
-  const colorMap = new Map();
-  const palette = [[0, 0, 0]]; // index 0 = transparent key
+export const GIF_MAX_COLORS = 255; // index 0 stays reserved for transparency
 
-  const sampleColors = (quantShift) => {
-    colorMap.clear();
-    palette.length = 1;
-    for (const data of framesRGBA) {
-      for (let i = 0; i < data.length; i += 4) {
-        if (data[i + 3] < 128) continue;
-        const r = (data[i] >> quantShift) << quantShift;
-        const g = (data[i + 1] >> quantShift) << quantShift;
-        const b = (data[i + 2] >> quantShift) << quantShift;
-        const key = (r << 16) | (g << 8) | b;
-        if (!colorMap.has(key)) {
-          if (palette.length >= 256) return false;
-          colorMap.set(key, palette.length);
-          palette.push([r, g, b]);
-        }
-      }
+const TRANSPARENT_ALPHA = 128;
+
+function colorKey(r, g, b) {
+  return (r << 16) | (g << 8) | b;
+}
+
+/** Weighted-median cut: reduce an arbitrary color histogram to `maxColors` entries. */
+function medianCut(entries, maxColors) {
+  let boxes = [entries];
+  const boxScore = (box) => {
+    let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
+    for (const c of box) {
+      if (c[0] < rMin) rMin = c[0];
+      if (c[0] > rMax) rMax = c[0];
+      if (c[1] < gMin) gMin = c[1];
+      if (c[1] > gMax) gMax = c[1];
+      if (c[2] < bMin) bMin = c[2];
+      if (c[2] > bMax) bMax = c[2];
     }
-    return true;
+    return { range: Math.max(rMax - rMin, gMax - gMin, bMax - bMin), channel: [rMax - rMin, gMax - gMin, bMax - bMin].indexOf(Math.max(rMax - rMin, gMax - gMin, bMax - bMin)) };
   };
 
-  let shift = 0;
-  while (shift <= 4 && !sampleColors(shift)) shift++;
+  while (boxes.length < maxColors) {
+    let target = -1;
+    let targetRange = -1;
+    let targetChannel = 0;
+    for (let i = 0; i < boxes.length; i++) {
+      if (boxes[i].length < 2) continue;
+      const { range, channel } = boxScore(boxes[i]);
+      if (range > targetRange) {
+        targetRange = range;
+        target = i;
+        targetChannel = channel;
+      }
+    }
+    if (target < 0 || targetRange <= 0) break;
+
+    const box = boxes[target].slice().sort((a, b) => a[targetChannel] - b[targetChannel]);
+    let total = 0;
+    for (const c of box) total += c[3];
+    let acc = 0;
+    let cut = 1;
+    for (let i = 0; i < box.length - 1; i++) {
+      acc += box[i][3];
+      if (acc >= total / 2) {
+        cut = i + 1;
+        break;
+      }
+    }
+    boxes.splice(target, 1, box.slice(0, cut), box.slice(cut));
+  }
+
+  return boxes.map((box) => {
+    let r = 0, g = 0, b = 0, n = 0;
+    for (const c of box) {
+      r += c[0] * c[3];
+      g += c[1] * c[3];
+      b += c[2] * c[3];
+      n += c[3];
+    }
+    return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
+  });
+}
+
+/**
+ * Build a GIF global palette + indexed frames from RGBA frame buffers.
+ * Exact when the frames use <= 255 distinct colors (all procedural pixel art),
+ * weighted median-cut otherwise — never silently truncates the palette.
+ */
+export function quantizeFrames(framesRGBA) {
+  const histogram = new Map();
+  for (const data of framesRGBA) {
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < TRANSPARENT_ALPHA) continue;
+      const key = colorKey(data[i], data[i + 1], data[i + 2]);
+      histogram.set(key, (histogram.get(key) || 0) + 1);
+    }
+  }
+
+  const entries = [];
+  for (const [key, count] of histogram) {
+    entries.push([(key >> 16) & 255, (key >> 8) & 255, key & 255, count]);
+  }
+  entries.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+
+  const opaqueColors =
+    entries.length <= GIF_MAX_COLORS
+      ? entries.map((c) => [c[0], c[1], c[2]])
+      : medianCut(entries, GIF_MAX_COLORS);
+
+  const palette = [[0, 0, 0]]; // index 0 = transparent key
+  const exactLookup = new Map();
+  for (const color of opaqueColors) {
+    palette.push(color);
+    if (palette.length - 1 <= GIF_MAX_COLORS) exactLookup.set(colorKey(color[0], color[1], color[2]), palette.length - 1);
+  }
+
+  // nearest-color cache for quantized (or exact-miss) lookups
+  const nearestCache = new Map();
+  const lookupIndex = (r, g, b) => {
+    const key = colorKey(r, g, b);
+    const exact = exactLookup.get(key);
+    if (exact !== undefined) return exact;
+    const cached = nearestCache.get(key);
+    if (cached !== undefined) return cached;
+    let best = 1;
+    let bestDist = Infinity;
+    for (let i = 1; i < palette.length; i++) {
+      const c = palette[i];
+      const dr = c[0] - r;
+      const dg = c[1] - g;
+      const db = c[2] - b;
+      const dist = dr * dr + dg * dg + db * db;
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+        if (dist === 0) break;
+      }
+    }
+    nearestCache.set(key, best);
+    return best;
+  };
+
+  const indexedFrames = framesRGBA.map((data) => {
+    const out = new Uint8Array(data.length / 4);
+    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+      out[p] = data[i + 3] < TRANSPARENT_ALPHA ? 0 : lookupIndex(data[i], data[i + 1], data[i + 2]);
+    }
+    return out;
+  });
 
   let colorTableBits = 2;
   while ((1 << colorTableBits) < palette.length && colorTableBits < 8) colorTableBits++;
   const tableSize = 1 << colorTableBits;
   while (palette.length < tableSize) palette.push([0, 0, 0]);
 
-  const indexedFrames = framesRGBA.map((data) => {
-    const out = new Uint8Array(data.length / 4);
-    for (let i = 0, p = 0; i < data.length; i += 4, p++) {
-      if (data[i + 3] < 128) {
-        out[p] = 0;
-      } else {
-        const r = (data[i] >> shift) << shift;
-        const g = (data[i + 1] >> shift) << shift;
-        const b = (data[i + 2] >> shift) << shift;
-        const key = (r << 16) | (g << 8) | b;
-        out[p] = colorMap.get(key) ?? 1;
-      }
-    }
-    return out;
-  });
-
-  return { palette, colorTableBits, indexedFrames };
+  return { palette, colorTableBits, indexedFrames, uniqueColors: entries.length };
 }
 
 function lzwEncode(indices, minCodeSize) {
@@ -208,24 +298,14 @@ function lzwEncode(indices, minCodeSize) {
   return bytes;
 }
 
-export function exportAnimatedGIF(frameCanvases, fps = 6, filename = 'pixel-agent.gif', scale = 4) {
-  if (!frameCanvases.length) return;
-  const w = frameCanvases[0].width * scale;
-  const h = frameCanvases[0].height * scale;
+/**
+ * Pure GIF89a encoder: RGBA frame buffers -> GIF bytes (no DOM required).
+ */
+export function encodeAnimatedGIFBytes(framesRGBA, width, height, fps = 6) {
+  const w = width;
+  const h = height;
 
-  const tmp = document.createElement('canvas');
-  tmp.width = w;
-  tmp.height = h;
-  const tctx = tmp.getContext('2d', { willReadFrequently: true });
-  tctx.imageSmoothingEnabled = false;
-
-  const framesRGBA = frameCanvases.map((fc) => {
-    tctx.clearRect(0, 0, w, h);
-    tctx.drawImage(fc, 0, 0, w, h);
-    return tctx.getImageData(0, 0, w, h).data;
-  });
-
-  const { palette, colorTableBits, indexedFrames } = buildGlobalPalette(framesRGBA);
+  const { palette, colorTableBits, indexedFrames } = quantizeFrames(framesRGBA);
   const out = [];
   const pushStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
   const pushU16 = (v) => { out.push(v & 0xff, (v >> 8) & 0xff); };
@@ -260,6 +340,28 @@ export function exportAnimatedGIF(frameCanvases, fps = 6, filename = 'pixel-agen
   }
   out.push(0x3b);
 
-  const blob = new Blob([new Uint8Array(out)], { type: 'image/gif' });
+  return new Uint8Array(out);
+}
+
+export function exportAnimatedGIF(frameCanvases, fps = 6, filename = 'pixel-agent.gif', scale = 4) {
+  if (!frameCanvases.length) return;
+  const w = frameCanvases[0].width * scale;
+  const h = frameCanvases[0].height * scale;
+
+  const tmp = document.createElement('canvas');
+  tmp.width = w;
+  tmp.height = h;
+  const tctx = tmp.getContext('2d');
+  tctx.imageSmoothingEnabled = false;
+
+  const framesRGBA = frameCanvases.map((fc) => {
+    tctx.clearRect(0, 0, w, h);
+    tctx.drawImage(fc, 0, 0, w, h);
+    return tctx.getImageData(0, 0, w, h).data;
+  });
+
+  const bytes = encodeAnimatedGIFBytes(framesRGBA, w, h, fps);
+  const blob = new Blob([bytes], { type: 'image/gif' });
   triggerDownload(blob, filename);
+  return { width: w, height: h, frames: frameCanvases.length };
 }

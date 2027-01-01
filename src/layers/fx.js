@@ -1,5 +1,5 @@
 /**
- * Pixel-Agent Modular Engine — Layer: Ground Shadow & Status FX (24×28 + 10px headroom)
+ * Pixel-Agent Modular Engine — Layer: Ground Shadow & Status FX (24×28 + 18px headroom)
  * --------------------------------------------------------------------------------------
  * Pure 1x native pixel-art FX sized identically to the 24×28 chibi grid so EVERY pixel
  * across body, clothing, accessories, and FX shares the exact same pixel density!

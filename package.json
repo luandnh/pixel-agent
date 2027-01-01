@@ -1,6 +1,6 @@
 {
   "name": "pixel-agent",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -19,7 +19,27 @@
     "sprite-engine",
     "zero-dependency"
   ],
+  "exports": {
+    ".": "./src/pixel-agent.js",
+    "./engine": "./src/modular-engine.js",
+    "./exporter": "./src/exporter.js",
+    "./palette": "./src/palette.js",
+    "./layers/*": "./src/layers/*",
+    "./src/*": "./src/*"
+  },
+  "types": "./types/index.d.ts",
+  "files": [
+    "src",
+    "studio",
+    "types",
+    "index.html",
+    "README.md",
+    "README.vi.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "scripts": {
-    "dev": "python3 -m http.server 8765"
+    "dev": "python3 -m http.server 8765",
+    "test": "node --test"
   }
 }

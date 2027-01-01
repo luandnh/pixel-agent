@@ -51,13 +51,28 @@ export const PANTS_SWATCHES = [
   '#1e2430', // Obsidian
 ];
 
+export const DEFAULT_COLOR = '#6366f1';
+
+/**
+ * Normalize any user-supplied color into a 6-digit `#rrggbb` string.
+ * Accepts `#rgb`, `#rrggbb` (alpha suffixes are dropped); anything else falls
+ * back to `fallback` instead of silently turning into black.
+ */
+export function normalizeHex(hex, fallback = DEFAULT_COLOR) {
+  const raw = String(hex ?? '').trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{3}$/.test(raw)) {
+    return '#' + raw.split('').map((c) => c + c).join('').toLowerCase();
+  }
+  if (/^[0-9a-fA-F]{6}/.test(raw)) return '#' + raw.slice(0, 6).toLowerCase();
+  return fallback;
+}
+
 function hexToRgb(hex) {
-  const clean = (hex || '#6366f1').replace('#', '').trim();
-  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean.padEnd(6, '0');
+  const full = normalizeHex(hex).slice(1);
   return [
-    parseInt(full.slice(0, 2), 16) || 0,
-    parseInt(full.slice(2, 4), 16) || 0,
-    parseInt(full.slice(4, 6), 16) || 0,
+    parseInt(full.slice(0, 2), 16),
+    parseInt(full.slice(2, 4), 16),
+    parseInt(full.slice(4, 6), 16),
   ];
 }
 
@@ -104,8 +119,17 @@ function hslToHex(h, s, l) {
  *  - d: deep shadow (slightly cooler, richer)
  *  - o: dark tinted outline (never flat harsh black unless near-neutral)
  */
+const rampCache = new Map();
+const RAMP_CACHE_LIMIT = 512;
+
 export function makeHueShiftedRamp(hex, { outlineDarkness = 0.20 } = {}) {
-  const [r, g, b] = hexToRgb(hex);
+  const base = normalizeHex(hex);
+  const cacheKey = base + '|' + outlineDarkness;
+  const cached = rampCache.get(cacheKey);
+  if (cached) return cached;
+  if (rampCache.size >= RAMP_CACHE_LIMIT) rampCache.clear();
+
+  const [r, g, b] = hexToRgb(base);
   const [h, s, l] = rgbToHsl(r, g, b);
   const isNeutral = s < 0.12;
   const isLight = l > 0.78;
@@ -120,7 +144,7 @@ export function makeHueShiftedRamp(hex, { outlineDarkness = 0.20 } = {}) {
   const shH = isNeutral ? h : shiftToward(h, 255, 0.16);
   const outH = isNeutral ? 230 : shiftToward(h, 265, 0.22);
 
-  return {
+  const ramp = Object.freeze({
     h: hslToHex(hiH, Math.min(1, s * (isLight ? 0.65 : 0.92)), Math.min(0.97, l + (isLight ? 0.12 : 0.22))),
     l: hslToHex(hiH, Math.min(1, s * 0.96), Math.min(0.92, l + (isLight ? 0.06 : 0.11))),
     m: hslToHex(h, s, l),
@@ -128,7 +152,9 @@ export function makeHueShiftedRamp(hex, { outlineDarkness = 0.20 } = {}) {
     o: isLight && isNeutral
       ? hslToHex(225, 0.14, 0.44) // Soft silver-slate outline for white/silver hair (like sample Char 4!)
       : hslToHex(outH, Math.min(0.55, s * 0.75 + 0.12), Math.max(0.10, Math.min(outlineDarkness, l * 0.40))),
-  };
+  });
+  rampCache.set(cacheKey, ramp);
+  return ramp;
 }
 
 /**

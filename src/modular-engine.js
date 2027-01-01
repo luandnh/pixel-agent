@@ -1,7 +1,7 @@
 /**
- * Pixel-Agent Modular Layer Compositor (24×28 native pixel grid + 10px headroom)
+ * Pixel-Agent Modular Layer Compositor (24×28 native pixel grid + 18px headroom)
  * ------------------------------------------------------------------------------
- * Assembles 12 independent pixel-art layers in strict Z-order onto a 24×38 logical grid.
+ * Assembles 12 independent pixel-art layers in strict Z-order onto a 24×46 logical grid.
  * Zero external bitmap files required — 100% razor-sharp integer pixels at any scale.
  */
 
@@ -29,9 +29,11 @@ import { drawShadowLayer, drawWorkingPropLayer, drawStatusFxLayer } from './laye
 
 export const GRID_W = 24;
 export const GRID_H = 28;
-export const HEADROOM = 14; // Overhead room for crowns, halos, sprout, and state FX
+// Overhead room for crowns, halos, sprout and state FX. 18px is the measured
+// worst case (crown + jump frame, halo + thinking cloud) with 1px to spare.
+export const HEADROOM = 18;
 export const CANVAS_W = GRID_W;
-export const CANVAS_H = GRID_H + HEADROOM; // 24×42 native logical pixels
+export const CANVAS_H = GRID_H + HEADROOM; // 24×46 native logical pixels
 
 export const LAYER_DEFS = [
   { id: 'shadow',    label: '01. Ground Shadow' },
@@ -64,7 +66,7 @@ export const DEFAULT_CONFIG = {
 };
 
 /**
- * 6 Sample-matched Presets (recreating sample/image_01.png purely via modular JSON config!)
+ * 6 Sample-matched Presets (recreating legacy/sample/image_01.png purely via modular JSON config!)
  * plus 2 bonus RPG archetypes.
  */
 export const PRESET_CHARACTERS = {
@@ -250,6 +252,31 @@ export const STATE_ANIMATIONS = {
   sleeping:     { frames: ['idle_blink', 'idle_blink', 'idle_1'], fps: 2 },
 };
 
+/** Accepted state aliases (older docs shipped `walking`). */
+export const STATE_ALIASES = {
+  walking: 'walk-right',
+  walk: 'walk-right',
+  walk_right: 'walk-right',
+  walk_left: 'walk-left',
+  work: 'working',
+  think: 'thinking',
+  sleep: 'sleeping',
+  idle_blink: 'idle',
+};
+
+/**
+ * Resolve any state string into `{ state, anim, known }`.
+ * Aliases map onto canonical states; unknown values fall back to `idle` and
+ * are reported as `known: false` so callers can warn once.
+ */
+export function resolveStateAnim(state) {
+  const raw = typeof state === 'string' ? state.trim() : '';
+  const canonical = STATE_ALIASES[raw] || raw;
+  const anim = STATE_ANIMATIONS[canonical];
+  if (anim) return { state: canonical, anim, known: true };
+  return { state: 'idle', anim: STATE_ANIMATIONS.idle, known: raw === '' || raw === 'idle' };
+}
+
 /**
  * Deterministically generate a harmonized modular agent config from any seed string (e.g. agent ID).
  */
@@ -360,7 +387,7 @@ function resolvePoseContext(rawConfig, poseName, state, tick) {
 }
 
 /**
- * Render one specific named layer from LAYER_DEFS onto a 24×38 canvas context.
+ * Render one specific named layer from LAYER_DEFS onto a 24×46 canvas context.
  * Used both by the full compositor AND by the Exploded Layer Stack Inspector!
  */
 export function renderLayer(ctx, layerId, pctx, state, tick, oy = HEADROOM) {
@@ -469,7 +496,7 @@ export function renderLayer(ctx, layerId, pctx, state, tick, oy = HEADROOM) {
 }
 
 /**
- * Full Modular Layer Pipeline render onto a 24×38 logical canvas context.
+ * Full Modular Layer Pipeline render onto a 24×46 logical canvas context.
  */
 export function renderModularAgent(ctx, options, poseName = 'idle_0', tick = 0) {
   const {
@@ -495,7 +522,7 @@ export function renderModularAgent(ctx, options, poseName = 'idle_0', tick = 0) 
 }
 
 /**
- * Helper for the Studio Layer Stack Inspector: render a single isolated layer onto a 24×38 context.
+ * Helper for the Studio Layer Stack Inspector: render a single isolated layer onto a 24×46 context.
  */
 export function renderIsolatedLayer(ctx, layerId, config, poseName = 'idle_0', state = 'idle', tick = 0) {
   ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);

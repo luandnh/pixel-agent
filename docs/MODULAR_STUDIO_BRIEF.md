@@ -5,8 +5,8 @@
 **Modular Pixel Studio** là hệ thống tạo, kiểm thử và xuất nhân vật AI Agent phong cách **Chibi RPG 16-bit** xây dựng hoàn toàn theo kiến trúc **Modular Pixel Engine (Lắp ghép Layer bằng code)**.
 
 - **Không phụ thuộc ảnh ngoài (`0 KB` bitmap assets)**: Mọi nhân vật, tư thế, phụ kiện và hiệu ứng đều được lắp ghép trực tiếp trên lưới pixel chuẩn.
-- **Nhẹ & không phụ thuộc thư viện (Zero-Dependency)**: Toàn bộ engine gồm 10 file ES Module (~83 KB mã nguồn chưa nén), hỗ trợ SSR-safe, dùng được ngay trong HTML thuần, React, Next.js, Vue, Electron hoặc Browser Extension.
-- **Sắc nét tuyệt đối ở mọi độ phóng đại**: Vẽ trên buffer gốc `24×28` (+ `14px` headroom cho mũ/vương miện/FX = `24×42`) rồi phóng đại nguyên lần bằng `imageSmoothingEnabled = false` và `image-rendering: pixelated`.
+- **Nhẹ & không phụ thuộc thư viện (Zero-Dependency)**: Toàn bộ engine gồm 10 file ES Module trong `src/` kèm bộ test `node:test` và studio tách riêng `studio/studio.{css,js}`, hỗ trợ SSR-safe, dùng được ngay trong HTML thuần, React, Next.js, Vue, Electron hoặc Browser Extension.
+- **Sắc nét tuyệt đối ở mọi độ phóng đại**: Vẽ trên buffer gốc `24×28` (+ `18px` headroom cho mũ/vương miện/FX = `24×46`) rồi phóng đại nguyên lần bằng `imageSmoothingEnabled = false` và `image-rendering: pixelated`.
 - **Vô hạn biến thể**: Hỗ trợ đồng thời **8 Preset sẵn có**, **tùy biến từng layer**, và **tự sinh nhất quán từ chuỗi `seed`** (ví dụ ID hoặc tên agent).
 
 ---
@@ -95,8 +95,8 @@ Giao diện web Studio gồm **3 tab chính**:
 ## 6. Xuất Asset & Cách nhúng
 
 ### Các định dạng xuất trực tiếp trên trình duyệt (`src/exporter.js`)
-- **Animated GIF (`GIF89a`)**: Bộ mã hóa LZW thuần JS, hỗ trợ nền trong suốt và vòng lặp vô hạn.
-- **Sprite Sheet PNG**: Dải ngang 13 frame nền trong suốt (`2x` = `48×64` mỗi frame).
+- **Animated GIF (`GIF89a`)**: Bộ mã hóa LZW thuần JS, hỗ trợ nền trong suốt và vòng lặp vô hạn; palette chính xác khi ≤ 255 màu và median-cut khi nhiều màu hơn.
+- **Sprite Sheet PNG**: Dải ngang 13 frame nền trong suốt trên lưới đầy đủ `24×46` (`2x` = `48×92` mỗi frame) để mũ/halo không bị cắt.
 - **Crisp Pixel Vector SVG**: Tự động gom các pixel cùng màu theo hàng ngang (`<rect>`) với `shape-rendering="crispEdges"`.
 - **JSON Config**: Xuất toàn bộ cấu hình layer, seed/preset và metadata animation.
 
@@ -147,7 +147,7 @@ pixel-agent/
 │       ├── face.js
 │       ├── accessories.js
 │       └── fx.js
-└── sample/                     # Ảnh mẫu tham khảo ban đầu
+└── legacy/                     # Pipeline sprite v0.1, atlas và ảnh mẫu (không dùng lúc runtime)
 ```
 
 Chạy cục bộ:
