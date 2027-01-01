@@ -27,6 +27,7 @@
 
 - [Điểm nổi bật](#điểm-nổi-bật)
 - [Chạy nhanh](#chạy-nhanh)
+- [Deploy](#deploy)
 - [Studio](#studio)
 - [Nhúng `<pixel-agent>`](#nhúng-pixel-agent)
 - [Thuộc tính hỗ trợ](#thuộc-tính-hỗ-trợ)
@@ -65,6 +66,26 @@ Không cần `npm install`, không bundler, không bước build — các module
 npm run dev   # python3 -m http.server 8765  →  http://localhost:8765
 npm test      # node --test                   →  26 test, không dependency
 ```
+
+## Deploy
+
+Studio là site tĩnh — không cần server, không cần build runtime:
+
+```bash
+npm run build     # → dist/  (index.html, studio/, src/, robots.txt — 13 file, 165 KB)
+npm run preview   # build rồi serve dist/ tại http://localhost:8765
+```
+
+**Vercel.** Repo đã có sẵn `vercel.json`, nên chỉ cần import repo trong dashboard Vercel là chạy với cấu hình mặc định (framework *Other*, build `node scripts/build-dist.mjs`, output `dist/`), hoặc deploy bằng CLI:
+
+```bash
+npx vercel          # deploy bản preview
+npx vercel --prod   # deploy production
+```
+
+`.vercelignore` giữ `tests/`, `legacy/`, `docs/`, `types/` và các file Markdown ngoài bản upload, nên deployment chỉ phục vụ 13 file runtime. Đã kiểm trên bản build: `/tests/...`, `/legacy/...`, `/README.md` trả 404 còn `/`, `/studio/*`, `/src/*` trả 200.
+
+**Mọi static host** khác đều dùng được — trỏ vào `dist/` sau khi `npm run build`: nginx, Cloudflare Pages, GitHub Pages, S3 + CDN. Yêu cầu duy nhất là file `.js` được serve đúng MIME JavaScript (host nào cũng làm đúng).
 
 ## Studio
 

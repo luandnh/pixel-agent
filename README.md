@@ -27,6 +27,7 @@
 
 - [Why Pixel Agent](#why-pixel-agent)
 - [Quick start](#quick-start)
+- [Deploying](#deploying)
 - [The studio](#the-studio)
 - [Embedding `<pixel-agent>`](#embedding-pixel-agent)
 - [Supported attributes](#supported-attributes)
@@ -65,6 +66,26 @@ No `npm install`, no bundler, no build step — the modules are plain ES modules
 npm run dev   # python3 -m http.server 8765  →  http://localhost:8765
 npm test      # node --test                   →  26 tests, zero dependencies
 ```
+
+## Deploying
+
+The studio is a static site — no server, no runtime build step:
+
+```bash
+npm run build     # → dist/  (index.html, studio/, src/, robots.txt — 13 files, 165 KB)
+npm run preview   # build + serve dist/ on http://localhost:8765
+```
+
+**Vercel.** `vercel.json` is checked in, so importing this repo in the Vercel dashboard works with the defaults (framework *Other*, build command `node scripts/build-dist.mjs`, output `dist/`), or deploy from the CLI:
+
+```bash
+npx vercel          # preview deployment
+npx vercel --prod   # production
+```
+
+`.vercelignore` keeps `tests/`, `legacy/`, `docs/`, `types/` and Markdown out of the upload, so the deployment only serves the 13 runtime files. Verified against the built output: `/tests/...`, `/legacy/...` and `/README.md` return 404 while `/`, `/studio/*` and `/src/*` return 200.
+
+**Any static host** works the same way — point it at `dist/` after `npm run build`: nginx, Cloudflare Pages, GitHub Pages, S3 + CDN. The only requirement is that `.js` files are served with a JavaScript MIME type, which every mainstream host does.
 
 ## The studio
 

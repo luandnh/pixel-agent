@@ -40,6 +40,8 @@
   ],
   "scripts": {
     "dev": "python3 -m http.server 8765",
+    "build": "node scripts/build-dist.mjs",
+    "preview": "node scripts/build-dist.mjs && python3 -m http.server 8765 --directory dist",
     "test": "node --test"
   }
 }

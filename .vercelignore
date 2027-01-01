@@ -1,0 +1,12 @@
+# Only what the build needs is uploaded: index.html, studio/, src/, scripts/, package.json, vercel.json.
+# Everything below stays out of the Vercel source upload (and therefore out of the public site).
+tests
+legacy
+docs
+types
+.github
+*.md
+.editorconfig
+.gitignore
+.vercelignore
+dist
