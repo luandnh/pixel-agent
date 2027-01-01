@@ -19,6 +19,10 @@
 
 ![Pixel Agent — 8 preset có sẵn, 8/9 trạng thái, 0 KB ảnh sprite](docs/screenshots/presets.png)
 
+![9 trạng thái animation cùng chạy — idle, walk-right, walk-left, working, thinking, celebrate, alert, error, sleeping](docs/screenshots/agent-demo.gif)
+
+<sub>9 trạng thái animation, engine render trực tiếp ở 3× (24 khung, vòng lặp 2,4 giây). Chi tiết ở mục [Trạng thái animation](#trạng-thái-animation).</sub>
+
 ## Mục lục
 
 - [Điểm nổi bật](#điểm-nổi-bật)
@@ -303,6 +307,8 @@ const gif = encodeAnimatedGIFBytes(frames, CANVAS_W, CANVAS_H, 7);
 | `lab-scientist` | Dr. Ada | Eval Scientist |
 
 ## Trạng thái animation
+
+![Dải trạng thái animation](docs/screenshots/agent-demo.gif)
 
 | State | FPS | Frame | Chuyển động | FX |
 | --- | ---: | --- | --- | --- |

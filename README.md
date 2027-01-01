@@ -19,6 +19,10 @@
 
 ![Pixel Agent — eight built-in presets, eight of nine states, zero sprite images](docs/screenshots/presets.png)
 
+![All nine animation states animating — idle, walk-right, walk-left, working, thinking, celebrate, alert, error, sleeping](docs/screenshots/agent-demo.gif)
+
+<sub>All nine animation states, rendered live by the engine at 3× (24 frames, 2.4 s loop). Details in [Animation states](#animation-states).</sub>
+
 ## Contents
 
 - [Why Pixel Agent](#why-pixel-agent)
@@ -303,6 +307,8 @@ const gif = encodeAnimatedGIFBytes(frames, CANVAS_W, CANVAS_H, 7);
 | `lab-scientist` | Dr. Ada | Eval Scientist |
 
 ## Animation states
+
+![Animation states strip](docs/screenshots/agent-demo.gif)
 
 | State | FPS | Frames | Motion | FX |
 | --- | ---: | --- | --- | --- |

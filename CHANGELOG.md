@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `package.json`: `exports` map, `types`, `files`, `npm test` script, version 0.3.0.
 
 ### Documentation
-- **README / README.vi rewritten** as a full reference: hero + studio screenshots (generated from the live studio), studio feature tour, complete attribute table, JavaScript API, `::part` styling, framework recipes, 12-layer table, 9-state table with FPS/frames/FX, export formats, measured performance numbers, accessibility, browser support, testing breakdown, FAQ and roadmap.
+- **README / README.vi rewritten** as a full reference: hero + studio screenshots + `agent-demo.gif` (all nine states animated, rendered by the engine), studio feature tour, complete attribute table, JavaScript API, `::part` styling, framework recipes, 12-layer table, 9-state table with FPS/frames/FX, export formats, measured performance numbers, accessibility, browser support, testing breakdown, FAQ and roadmap.
 - `.github/workflows/ci.yml` badge and `tests passing` badge added to the README header.
 
 ### Added
