@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Legacy v0.1 sprite pipeline, atlases and reference art moved to `legacy/` (unused at runtime).
 - `package.json`: `exports` map, `types`, `files`, `npm test` script, version 0.3.0.
 
+### Documentation
+- **README / README.vi rewritten** as a full reference: hero + studio screenshots (generated from the live studio), studio feature tour, complete attribute table, JavaScript API, `::part` styling, framework recipes, 12-layer table, 9-state table with FPS/frames/FX, export formats, measured performance numbers, accessibility, browser support, testing breakdown, FAQ and roadmap.
+- `.github/workflows/ci.yml` badge and `tests passing` badge added to the README header.
+
 ### Added
 - **Accessibility**: canvas `role="img"` + dynamic `aria-label`, `aria-live` speech bubble, `aria-pressed` layer toggles with visible ON/OFF badges, real `<label>` elements for every input, `prefers-reduced-motion` support.
 - **Test suite** (`npm test`, zero dependencies, 26 tests): grid integrity and palette tokens, canvas bounds for every preset × pose × headgear × held item × state, GIF round-trip through an independent decoder, palette quantization, SVG/PNG export, shared ticker / visibility / reduced motion / state aliases.

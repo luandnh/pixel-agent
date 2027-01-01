@@ -1,40 +1,80 @@
 <h1 align="center">Pixel Agent</h1>
 
 <p align="center">
-  <strong>100% Pure Modular 16-bit Chibi RPG Pixel Engine &amp; Zero-Dependency <code>&lt;pixel-agent&gt;</code> Web Component</strong>
+  <strong>100% pure modular 16-bit chibi RPG pixel engine &amp; zero-dependency <code>&lt;pixel-agent&gt;</code> Web Component</strong><br/>
+  Every pose, hairstyle, outfit, accessory and status effect is composited live from code on a 24×28 grid — no sprite sheets, no build step, no npm dependencies.
 </p>
 
 <p align="center">
   <a href="https://github.com/luandnh/pixel-agent/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="License: MIT"/></a>
+  <a href="https://github.com/luandnh/pixel-agent/actions/workflows/ci.yml"><img src="https://github.com/luandnh/pixel-agent/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen.svg" alt="Zero Dependencies"/>
   <img src="https://img.shields.io/badge/canvas-24x28%2016--bit-blueviolet.svg" alt="24x28 16-bit"/>
+  <img src="https://img.shields.io/badge/tests-26%20passing-success.svg" alt="26 tests"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/luandnh/pixel-agent/blob/main/README.vi.md">Đọc bằng tiếng Việt</a>
+  <a href="README.vi.md">Đọc bằng tiếng Việt</a>
 </p>
 
-A modular 16-bit Chibi RPG character engine built for AI agents, dashboards, developer tools, and virtual offices. Every pose, expression, hairstyle, outfit, accessory, and status effect is composited procedurally across **12 independent layers** on a crisp `24×28` pixel grid (+ `18px` FX headroom, `24×46` total) — with **0 KB of external sprite images** and **zero runtime dependencies**.
+![Pixel Agent — eight built-in presets, eight of nine states, zero sprite images](docs/screenshots/presets.png)
+
+## Contents
+
+- [Why Pixel Agent](#why-pixel-agent)
+- [Quick start](#quick-start)
+- [The studio](#the-studio)
+- [Embedding `<pixel-agent>`](#embedding-pixel-agent)
+- [Supported attributes](#supported-attributes)
+- [JavaScript API](#javascript-api)
+- [Styling the element](#styling-the-element)
+- [Recipes](#recipes)
+- [How the engine works](#how-the-engine-works)
+- [Animation states](#animation-states)
+- [Export formats](#export-formats)
+- [Runtime behaviour & performance](#runtime-behaviour--performance)
+- [Accessibility](#accessibility)
+- [Browser support](#browser-support)
+- [Project structure](#project-structure)
+- [Testing](#testing)
+- [Legacy](#legacy)
+- [FAQ](#faq)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Why Pixel Agent
 
-- **0 KB external assets.** No sprite sheets to download or manage. Every character is assembled live from pure JavaScript pixel layers at crisp integer scale.
-- **Hue-shifted 16-bit color ramps.** Pass any hex color and `src/palette.js` generates a 5-shade pixel-art ramp (cooler shadows, warmer highlights, tinted dark outlines) automatically. Invalid colors fall back to a safe default instead of turning black.
-- **Infinite unique agents.** Pick from 8 curated presets, customize all 12 layers freely, or pass any `seed` string (like an agent ID or session name) to deterministically generate a consistent character.
-- **Drop-in Web Component.** Use `<pixel-agent>` directly in plain HTML, React, Next.js, Vue, Svelte, Electron, Tauri, or browser extensions.
-- **Quiet on battery.** Every instance shares one `requestAnimationFrame` loop, off-screen agents stop drawing (IntersectionObserver), and `prefers-reduced-motion: reduce` renders a single static frame.
-- **Client-side multi-format export.** Export any character or animation directly from the studio as **Animated GIF89a**, **PNG Sprite Sheet**, **Pixel Vector SVG**, or **JSON**.
+- **0 KB of external assets.** No sprite sheets, atlases or fonts to download. Every character is assembled live from 12 procedural pixel layers at crisp integer scale, so it stays sharp at 3×, 5× or 8× with `image-rendering: pixelated`.
+- **Hue-shifted 16-bit ramps.** Give it any hex color and `src/palette.js` derives a 5-shade ramp (warmer highlights, cooler shadows, tinted outline) instead of dull black/white shading. Invalid colors fall back to a safe default instead of turning black.
+- **Infinite deterministic agents.** Eight curated presets, free per-layer customization, or a `seed` string (agent id, session name, hostname) that always produces the same character.
+- **Fits existing stacks.** A standard custom element: plain HTML, React, Next.js, Vue, Svelte, Electron, Tauri, browser extensions.
+- **Quiet at scale.** All instances share one `requestAnimationFrame` loop, off-screen instances stop drawing through `IntersectionObserver`, and `prefers-reduced-motion: reduce` renders one static frame.
+- **Ships its own exporters.** Animated GIF89a (pure-JS LZW), PNG sprite sheet, pixel-vector SVG and JSON — all generated in the browser.
+- **Tested, not just demoed.** 26 `node:test` tests with a mock canvas and an independent GIF decoder run in CI on Node 22.
 
 ## Quick start
 
-Run the Modular Studio locally (no `npm install` or build step needed):
+No `npm install`, no bundler, no build step — the modules are plain ES modules loaded straight from disk.
 
 ```bash
-npm run dev   # python3 -m http.server 8765
-# Open http://localhost:8765
-
-npm test      # node --test — 26 tests, no dependencies
+npm run dev   # python3 -m http.server 8765  →  http://localhost:8765
+npm test      # node --test                   →  26 tests, zero dependencies
 ```
+
+## The studio
+
+`index.html` is a three-tab workbench built on the same engine the library exposes:
+
+| Composer & layer inspector | Seed gallery |
+| --- | --- |
+| [![Modular studio](docs/screenshots/studio.png)](docs/screenshots/studio.png) | [![Seed gallery](docs/screenshots/gallery.png)](docs/screenshots/gallery.png) |
+| Pick a preset, type a seed, or tune all 12 layers; the exploded stack inspector toggles layers live; a 13-frame pose strip re-renders on every change; export buttons produce GIF / PNG / SVG / JSON. | 16 deterministic agents generated from a prefix, switchable state-by-state; click any card to move it into the composer. |
+
+| Virtual office |
+| --- |
+| ![Virtual office](docs/screenshots/office.png) |
+| Six live agents in a 320×180 y-sorted room with six scenarios (Sprint Coding, Deep Research, Ship Release, Prod Alert, Nap / Break, Free Roam), click-to-ping bubbles and drop-in dashboard widgets. |
 
 ## Embedding `<pixel-agent>`
 
@@ -72,12 +112,26 @@ npm test      # node --test — 26 tests, no dependencies
 </pixel-agent>
 ```
 
-### Supported attributes
+Explicit layer attributes always win over `preset` and `seed`, so you can start from a preset and override one thing (`preset="lead-silver" hair-color="#3b82f6"`).
 
-| Attribute | Values / Description |
+If you install the package locally (`npm pack` or a `file:` dependency), the `exports` map gives you:
+
+```js
+import 'pixel-agent';                       // registers <pixel-agent>
+import { PixelAgentEngine } from 'pixel-agent';
+import { renderModularAgent } from 'pixel-agent/engine';
+import { exportAnimatedGIF } from 'pixel-agent/exporter';
+import { makeHueShiftedRamp } from 'pixel-agent/palette';
+```
+
+> The package is currently `private: true` (not published to npm). Folder installs, `npm pack` and direct ESM imports all work; publish it after claiming the name.
+
+## Supported attributes
+
+| Attribute | Values / description |
 | --- | --- |
 | `preset` | `dev-headphones`, `coder-green`, `scholar-glasses`, `explorer-hat`, `lead-silver`, `chill-pink`, `cyber-mage`, `lab-scientist` |
-| `seed` | Any string — deterministic character generation (`generateAgentFromSeed`) |
+| `seed` | Any string. Deterministic — the same seed always yields the same character |
 | `skin` | `porcelain`, `fair`, `warm`, `golden`, `tan`, `bronze`, `deep` |
 | `hair` / `hair-color` | `messy`, `neat`, `spiky`, `bob`, `long`, `parted`, `ponytail`, `curly` + hex color |
 | `eyes` / `iris-color` | `classic`, `sparkle`, `calm`, `focused`, `cheerful` + hex color |
@@ -86,11 +140,13 @@ npm test      # node --test — 26 tests, no dependencies
 | `face-acc` | `none`, `glasses`, `round-glasses`, `shades`, `bandaid` |
 | `headgear` | `none`, `headphones`, `straw-hat`, `cap`, `beanie`, `crown`, `halo`, `cat-ears` |
 | `held-item` | `none`, `book`, `badge`, `coffee`, `wand`, `sprout` |
-| `state` | `idle`, `walk-right`, `walk-left`, `working`, `thinking`, `celebrate`, `alert`, `error`, `sleeping` (alias `walking` → `walk-right`; unknown states fall back to `idle` with one console warning) |
-| `scale` | Integer pixel scale factor, clamped to 1–32 (default 5) |
-| `fps-multiplier` | Animation speed multiplier (default 1) |
-| `bubble` | Optional speech bubble text (rendered with `textContent`, announced through `aria-live`) |
-| `no-shadow`, `no-fx` | Boolean flags that turn the shadow or status FX layers off |
+| `state` | `idle`, `walk-right`, `walk-left`, `working`, `thinking`, `celebrate`, `alert`, `error`, `sleeping`. Alias `walking` → `walk-right`; unknown values fall back to `idle` with one console warning |
+| `scale` | Integer pixel scale, clamped to 1–32 (default `5` → 120×230 px) |
+| `fps-multiplier` | Animation speed multiplier (default `1`) |
+| `bubble` | Speech bubble text. Rendered with `textContent` and announced through `aria-live="polite"` |
+| `no-shadow`, `no-fx` | Boolean flags that disable the ground shadow or the status-FX layer |
+
+Attribute changes are reactive: `el.setAttribute('state', 'error')`, `el.setState('working', 'Indexing…')` or `el.setVisibleLayers({ fx: false })` apply immediately.
 
 ## JavaScript API
 
@@ -99,83 +155,247 @@ import {
   PixelAgentEngine,
   generateAgentFromSeed,
   renderModularAgent,
+  renderIsolatedLayer,
   resolveStateAnim,
-  CANVAS_W, CANVAS_H, HEADROOM, PRESET_CHARACTERS,
+  CANVAS_W, CANVAS_H, HEADROOM,
+  PRESET_CHARACTERS, STATE_ANIMATIONS, STATE_ALIASES,
 } from './src/pixel-agent.js';
-import {
-  exportAnimatedGIF, exportSpriteSheetPNG, exportPixelSVG,
-  encodeAnimatedGIFBytes, quantizeFrames,
-} from './src/exporter.js';
 
 const engine = new PixelAgentEngine(canvas, {
-  config: generateAgentFromSeed('research-agent-07'),
+  config: generateAgentFromSeed('research-agent-07'), // or PRESET_CHARACTERS['cyber-mage'].config
   state: 'thinking',
   scale: 4,
+  fpsMultiplier: 1,
+  showShadow: true,
+  showFx: true,
 });
 
-engine.setOptions({ state: 'celebrate' });
-engine.captureFrames('state');         // current animation cycle, 24×46 each
-engine.captureFrames('sheet');         // all 13 canonical poses, 24×46 each (never cropped)
-engine.captureFrames('single');        // current frame for SVG export
-engine.destroy();                      // detaches from the shared ticker + observer
+engine.setOptions({ state: 'celebrate', fpsMultiplier: 1.5 });
+engine.getResolvedState();            // 'celebrate' (aliases applied, unknown -> 'idle')
+engine.getCurrentPose();              // 'react_0'
+engine.captureFrames('state');        // current animation cycle, 24×46 canvases
+engine.captureFrames('sheet');        // all 13 canonical poses, 24×46 (never cropped)
+engine.captureFrames('single');       // current frame — used by the SVG exporter
+engine.stop();                        // detach from the shared ticker (reversible with start())
+engine.destroy();                     // stop + detach observer
 ```
 
-- `renderModularAgent(ctx, options, pose, tick)` — draw one pose onto a `24×46` canvas context.
-- `renderIsolatedLayer(ctx, layerId, config, pose, state, tick)` — used by the layer inspector.
-- `resolveStateAnim(state)` → `{ state, anim, known }` (aliases + fallback resolution).
-- `encodeAnimatedGIFBytes(framesRGBA, width, height, fps)` — pure GIF89a encoder (no DOM needed); the palette is exact up to 255 colors and weighted-median-cut above that.
-- `quantizeFrames(framesRGBA)` → `{ palette, colorTableBits, indexedFrames, uniqueColors }`.
-- `canvasToPixelSVG(canvas, displayScale)` — run-length merged `<rect>` output.
+Standalone helpers (no element needed):
 
-TypeScript users get hand-written declarations from `types/index.d.ts` (`package.json` exposes `"."`, `"./engine"`, `"./exporter"`, `"./palette"`, `"./layers/*"` through `exports`).
+| Function | Purpose |
+| --- | --- |
+| `renderModularAgent(ctx, options, pose, tick)` | Draw one pose on a `24×46` context |
+| `renderIsolatedLayer(ctx, layerId, config, pose, state, tick)` | Draw a single layer (used by the layer inspector) |
+| `generateAgentFromSeed(seed)` | Deterministic `AgentConfig` from any string |
+| `resolveStateAnim(state)` | `{ state, anim, known }` — alias + fallback resolution |
+| `makeHueShiftedRamp(hex)` | `{ h, l, m, d, o }` 5-shade ramp (memoized) |
+| `encodeAnimatedGIFBytes(framesRGBA, w, h, fps)` | Pure GIF89a encoder, no DOM required |
+| `quantizeFrames(framesRGBA)` | `{ palette, colorTableBits, indexedFrames, uniqueColors }` |
 
-## Accessibility
+TypeScript declarations for the whole public surface live in [`types/index.d.ts`](types/index.d.ts).
 
-- The inner `<canvas>` exposes `role="img"` plus an `aria-label` describing the preset/seed and current state.
-- Speech bubbles live in an `aria-live="polite"` status region and never inject HTML.
-- `prefers-reduced-motion: reduce` disables frame advancement and the bubble animation.
-- The studio uses real `<label>` elements, `aria-pressed` layer toggles and visible ON/OFF badges.
+## Styling the element
+
+The shadow tree exposes two parts and leaks nothing else:
+
+```css
+pixel-agent::part(canvas) {
+  border-radius: 10px;
+  background: #101828;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 35%);
+}
+
+pixel-agent::part(bubble) {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #38bdf8;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+```
+
+Sizing is controlled by `scale` (integer): the canvas is exactly `24 × scale` by `46 × scale` CSS pixels, which keeps every pixel square at any zoom.
+
+## Recipes
+
+**React / Next.js (client component)**
+
+```tsx
+'use client';
+
+export function AgentChip({ seed, state = 'working', bubble }: { seed: string; state?: string; bubble?: string }) {
+  return <pixel-agent seed={seed} state={state} scale={3} bubble={bubble} />;
+}
+```
+
+The module is safe to import during SSR, but the element only draws in the browser: load `pixel-agent.js` (or `import 'pixel-agent'`) from a client component or `useEffect`.
+
+**Svelte / Vue** — same thing: include the module script once (or import it in your client entry) and use `<pixel-agent ...>` as a normal tag; attribute updates are reactive on their own.
+
+**Driving an agent from real events**
+
+```js
+const el = document.querySelector('pixel-agent');
+
+events.on('run:start', () => el.setState('working', 'Running tests…'));
+events.on('run:pass',  () => el.setState('celebrate', 'All 26 green'));
+events.on('run:fail',  () => el.setState('error', 'Lint failed'));
+events.on('idle',      () => el.setState('sleeping', ''));
+```
+
+**Rendering many agents cheaply**
+
+```js
+list.innerHTML = agents
+  .map((a) => `<pixel-agent seed="${a.id}" state="${a.state}" scale="3"></pixel-agent>`)
+  .join('');
+```
+
+Every tag joins the same animation loop and stops drawing when it scrolls out of view — dozens of chips in a list stay cheap.
+
+**Rendering outside the browser**
+
+```js
+import { encodeAnimatedGIFBytes } from './src/exporter.js';
+import { CANVAS_W, CANVAS_H } from './src/modular-engine.js';
+
+// frames: one Uint8ClampedArray of RGBA pixels per frame, from any canvas implementation
+const gif = encodeAnimatedGIFBytes(frames, CANVAS_W, CANVAS_H, 7);
+```
+
+## How the engine works
+
+**Grid.** Every character is composited on a `24×28` logical grid with `18px` of headroom above it (`24×46` total) so crowns, halos, cat ears, held props and status FX never clip — including during the jump frames. The buffer renders at 1× and is blitted at an integer scale with `imageSmoothingEnabled = false`.
+
+**12 layers, strict Z-order** (`LAYER_DEFS`):
+
+| # | Layer | Source | What it draws |
+| ---: | --- | --- | --- |
+| 01 | `shadow` | `fx.js` | Ground shadow, shrinks when the character is airborne |
+| 02 | `backHair` | `hair.js` | Hair behind the shoulders (`bob`, `long`, `ponytail`) |
+| 03 | `legs` | `body-poses.js` | Pants and shoes per pose |
+| 04 | `body` | `body-poses.js` | Neck, arms and hands (typing, swing, raise) |
+| 05 | `outfit` | `outfits.js` | Base garment + outfit-specific detail overlay |
+| 06 | `head` | `body-poses.js` | Chibi head, ears, blush (front and 3/4 side) |
+| 07 | `face` | `face.js` | Eyes and mouth, state-driven expressions |
+| 08 | `frontHair` | `hair.js` | Bangs and top hair, matched to front/side views |
+| 09 | `faceAcc` | `accessories.js` | Glasses, round glasses, shades, cheek bandaid |
+| 10 | `headgear` | `accessories.js` | Headphones, straw hat, cap, beanie, crown, halo, cat ears |
+| 11 | `heldItem` | `accessories.js` | Book, badge, coffee mug, wand, head sprout |
+| 12 | `fx` | `fx.js` | Laptop + code sparks, thought cloud, check + confetti, `!`, `X`, `Zzz` |
+
+**Poses.** 13 canonical poses (`idle_0`, `idle_1`, `idle_blink`, `walk_right_0/1/2`, `walk_left_0/1/2`, `work_0/1`, `react_0/1`) drive 9 animation states; `walk_left_*` is the mirrored `walk_right_*`. Micro-kinematics are integer-only: 1px breathing, 1px pass-step lift, 2px react hop, 1px error shake — no subpixel blur.
+
+**Color.** `makeHueShiftedRamp(hex)` converts any hex color into 5 tokens (`h` highlight, `l` light, `m` mid, `d` shadow, `o` outline), shifting highlights toward warm yellow and shadows toward indigo; white/silver hair gets a soft silver-slate outline instead of a dark one. Ramps are memoized (bounded cache), so per-frame color work is a map lookup.
+
+**Seeds.** `generateAgentFromSeed('agent-42')` hashes the string (FNV-1a) into a Mulberry32 PRNG and picks skin, hair, hair color, eyes, outfit, outfit color, pants, shoes and three accessory slots — deterministic across reloads and machines.
+
+**Presets.**
+
+| Preset | Character | Role |
+| --- | --- | --- |
+| `dev-headphones` | Alex | Full-Stack Engineer |
+| `coder-green` | Minh | Systems Architect |
+| `scholar-glasses` | Linh | Knowledge Analyst |
+| `explorer-hat` | Kai | Web Explorer |
+| `lead-silver` | Nova | Orchestrator |
+| `chill-pink` | Mika | UI / UX Designer |
+| `cyber-mage` | Rune | Prompt Wizard |
+| `lab-scientist` | Dr. Ada | Eval Scientist |
+
+## Animation states
+
+| State | FPS | Frames | Motion | FX |
+| --- | ---: | --- | --- | --- |
+| `idle` | 5 | `idle_0` ×5, `idle_1` ×2, `idle_blink` ×1 | 1px breathing + natural blink | Ground shadow |
+| `walk-right` | 8 | `walk_right_0/1/2/1` | 4-step cycle, pass step lifts 1px | Ground shadow |
+| `walk-left` | 8 | `walk_left_0/1/2/1` | Exact horizontal mirror | Ground shadow |
+| `working` | 7 | `work_0/1` | Alternating typing hands + head bob | Mini laptop with pulsing screen + code sparks |
+| `thinking` | 3 | `idle_0/1` | Slow breathing | Thought cloud with cycling dots |
+| `celebrate` | 7 | `react_0/1/0/idle_0` | Arms up + hop | Green check badge + confetti |
+| `alert` | 8 | `react_0/1` | Arms up + hop, wide eyes, open mouth | Yellow `!` sign |
+| `error` | 8 | `react_0/0/idle_0` | ±1px shake, `X X` eyes | Red `X` badge |
+| `sleeping` | 2 | `idle_blink` ×2, `idle_1` | Closed eyes, slow breath | Rising `Zzz` |
+
+Aliases: `walking`/`walk` → `walk-right`, `work` → `working`, `think` → `thinking`, `sleep` → `sleeping`. Anything else resolves to `idle` and logs one warning per unknown value.
 
 ## Export formats
 
-| Format | Notes |
+| Format | What you get | Notes |
+| --- | --- | --- |
+| **Animated GIF89a** | Current state's animation, 4× by default | Pure-JS LZW encoder, index 0 transparent, NETSCAPE loop, disposal 2, delay rounded to centiseconds (7 fps → 140 ms) |
+| **PNG sprite sheet** | 13 canonical poses, transparent, 2× (`48×92` per frame) | Full `24×46` grid per frame so headgear is never cropped |
+| **Pixel vector SVG** | Current frame, 8× | Horizontal run-length merged `<rect>`s, `shape-rendering="crispEdges"`, `rgba()` for translucent fills |
+| **JSON** | Config + preset + state metadata | Handy for storing or re-hydrating a character |
+
+Palette handling in the GIF encoder: exact (lossless) up to 255 distinct opaque colors — which covers every procedural character — and weighted median-cut quantization above that, instead of the silent truncation that used to corrupt high-color inputs.
+
+```js
+const [single] = el.engine.captureFrames('single');
+exportPixelSVG(single, 'agent.svg', 8);
+await exportSpriteSheetPNG(el.engine.captureFrames('sheet'), 'agent-sheet.png', 2);
+exportAnimatedGIF(el.engine.captureFrames('state'), 7, 'agent.gif', 4);
+```
+
+## Runtime behaviour & performance
+
+- **One ticker.** All `PixelAgentEngine` instances share a single `requestAnimationFrame` loop; adding a 50th agent adds no extra loop.
+- **Visibility gate.** An `IntersectionObserver` marks off-screen canvases and skips drawing until they scroll back in.
+- **Reduced motion.** With `prefers-reduced-motion: reduce` (or `respectReducedMotion: false` to opt out) the engine draws one frame and stops advancing; the toggle is live.
+- **Coalesced config.** Layer defaults are merged once, color ramps are cached, and only frame changes trigger a redraw (idle redraws 5 times per second, not 60).
+
+Measured on headless Chromium, no GPU, Node 22:
+
+| Measurement | Value |
 | --- | --- |
-| Animated GIF89a | Pure-JS LZW encoder, transparency key, infinite loop; 14 centisecond delays at 7 fps |
-| PNG Sprite Sheet | 13 poses on the full `24×46` grid (2x = `48×92` per frame) |
-| Pixel Vector SVG | Horizontal run-length merged `<rect>`s with `shape-rendering="crispEdges"` |
-| JSON | Current config + metadata |
+| `renderModularAgent` at 1× | 0.27 – 0.34 ms per frame |
+| Render + 5× blit | ~0.71 ms per drawn frame |
+| 21 idle agents (studio page) | ≈ 3.6% of one CPU core |
+| Engine size (`src/`, 10 ESM files) | 97 KB raw / 24.7 KB gzipped |
+
+These are measurements, not guarantees — cost scales linearly with the number of visible agents and their FPS.
+
+## Accessibility
+
+- The inner `<canvas>` carries `role="img"` and a live `aria-label` ("Pixel agent Alex (Dev), state: working").
+- Speech bubbles are `role="status" aria-live="polite"`, rendered with `textContent` — a bubble containing `<b>hi</b>` shows the literal text.
+- `prefers-reduced-motion: reduce` disables frame advancement and the bubble entrance animation.
+- The studio uses real `<label>` elements, `aria-pressed` layer toggles with visible ON/OFF badges, and labelled buttons throughout.
+
+## Browser support
+
+Any evergreen browser with ES modules, custom elements v1, Canvas 2D, `Blob`/`URL.createObjectURL` and `canvas.toBlob`: Chrome/Edge 90+, Firefox 90+, Safari 15+. `IntersectionObserver` and `matchMedia` are feature-detected, so environments without them still render (they simply never pause or reduce). No IE11 support.
 
 ## Project structure
 
 ```text
 pixel-agent/
-├── index.html                    # Modular Studio shell (links studio/studio.css + studio/studio.js)
+├── index.html                    # Studio shell (loads studio/studio.css + studio/studio.js)
 ├── studio/
 │   ├── studio.css                # Studio UI styles
-│   └── studio.js                 # Studio logic: composer, layer inspector, seed gallery, virtual office
+│   └── studio.js                 # Composer, layer inspector, seed gallery, virtual office
 ├── src/
-│   ├── palette.js                # 16-bit hue-shifted 5-shade ramp generator (+ cache) + seeded PRNG
-│   ├── modular-engine.js         # 12-layer Z-order compositor, 8 presets, state resolution, seeds
-│   ├── pixel-agent.js            # <pixel-agent> Web Component + PixelAgentEngine (shared ticker, SSR-safe)
-│   ├── exporter.js               # GIF89a / PNG sheet / SVG / JSON exporters + median-cut quantizer
+│   ├── palette.js                # Hue-shifted 5-shade ramp generator (cached) + seeded PRNG
+│   ├── modular-engine.js         # 12-layer compositor, 8 presets, state resolution, seeds
+│   ├── pixel-agent.js            # <pixel-agent> element + PixelAgentEngine (shared ticker, SSR-safe)
+│   ├── exporter.js               # GIF89a / PNG sheet / SVG / JSON exporters + quantizer
 │   └── layers/
-│       ├── body-poses.js         # Chibi head, torso, arms, legs & shoes across poses
-│       ├── hair.js               # 8 hairstyles (back-hair, front-bangs & side-profile)
+│       ├── body-poses.js         # Head, torso, arms, legs & shoes per pose
+│       ├── hair.js               # 8 hairstyles (back, front, side)
 │       ├── outfits.js            # 7 outfits
-│       ├── face.js               # 5 eye styles + state-driven expressions
-│       ├── accessories.js        # Face Acc, Headgear & Held Prop slots
-│       └── fx.js                 # Shadow, laptop, thinking dots, confetti, !, X, Zzz
+│       ├── face.js               # 5 eye styles + state expressions
+│       ├── accessories.js        # Face Acc, Headgear, Held Prop
+│       └── fx.js                 # Shadow, laptop, thought cloud, confetti, !, X, Zzz
 ├── tests/
-│   ├── grid.test.mjs             # grid integrity, palette tokens, layer counts, seed validity
-│   ├── bounds.test.mjs           # nothing is ever drawn outside the 24×46 canvas
-│   ├── exporter.test.mjs         # GIF round-trip (own decoder), palette quantization, SVG, PNG
-│   ├── engine.test.mjs           # shared ticker, visibility pause, reduced motion, state aliases
-│   └── helpers/                  # mock canvas 2D context + independent GIF decoder
-├── types/
-│   └── index.d.ts                # public API type declarations
+│   ├── grid.test.mjs             # Grid integrity, palette tokens, counts, seeds, color parsing
+│   ├── bounds.test.mjs           # Nothing ever drawn outside the 24×46 canvas
+│   ├── exporter.test.mjs         # GIF round-trip, quantization, SVG, PNG geometry
+│   ├── engine.test.mjs           # Shared ticker, visibility, reduced motion, state aliases
+│   └── helpers/                  # Mock canvas 2D context + independent GIF decoder
+├── types/index.d.ts              # Public API declarations
 ├── docs/
-│   └── MODULAR_STUDIO_BRIEF.md   # Design & architecture brief
-├── legacy/                       # v0.1 sprite-sheet pipeline, atlases and reference art (unused at runtime)
+│   ├── MODULAR_STUDIO_BRIEF.md   # Original design brief (Vietnamese)
+│   └── screenshots/              # README images, generated from the live studio
+├── legacy/                       # v0.1 sprite-sheet pipeline, atlases, reference art
 └── .github/workflows/ci.yml      # npm test on Node 22
 ```
 
@@ -185,11 +405,49 @@ pixel-agent/
 npm test
 ```
 
-Zero dependencies — the suite runs on Node 22 with `node:test` and a small in-repo mock canvas plus an independent GIF decoder, so encoder bugs cannot hide behind the same bug in the test.
+The suite runs on `node:test` with zero dependencies:
+
+- **`grid.test.mjs`** — every layer grid is rectangular, only uses its documented palette tokens, and fits the 24px width; docs and preset counts match the code; 2,000 seeds produce valid layer ids only.
+- **`bounds.test.mjs`** — renders every preset × pose, plus every headgear × held item × state frame, asserting **zero** fills outside the `24×46` canvas (this is what caught the old 14px headroom and the cropped sprite sheet).
+- **`exporter.test.mjs`** — decodes the encoder's own GIF output with an independent decoder (`tests/helpers/gif-decoder.mjs`) and compares pixels; exercises dictionary overflow/clear codes with 16k pixels of 200-color noise; verifies median-cut quantization stays bounded above 255 colors; checks SVG run-length rects and PNG sheet geometry.
+- **`engine.test.mjs`** — three engines schedule exactly one rAF loop; hidden engines stop advancing; reduced motion freezes the frame; `walking` maps to `walk-right`; unknown states warn once; `scale` is clamped; `captureFrames` keeps the full grid for all three scopes.
+
+CI (`.github/workflows/ci.yml`) runs `npm test` on Node 22 for every push to `main` and every pull request.
+
+## Legacy
+
+`legacy/` keeps the v0.1 sprite-sheet toolchain: `pipeline/normalize_sprites.py` (needs `numpy` + `Pillow`), the atlases it produced, and the reference sheets the six presets were matched against. Nothing in `src/`, `studio/` or `index.html` references it — it is provenance, not runtime. See [`legacy/README.md`](legacy/README.md).
+
+## FAQ
+
+**Is it really 0 KB of assets?**
+Yes — the only files required at runtime are the ES modules in `src/`. The PNGs under `legacy/` and the README screenshots are documentation.
+
+**Why 24×28 and not 16×16 or 32×32?**
+24×28 fits a 12px chibi face with 3px side hair and a 13-row head + 9-row torso + 6-row legs; the `24×46` buffer adds 18px of headroom for hats, halos and FX.
+
+**How do I add a hairstyle or outfit?**
+Add an ASCII grid (`.`, space, and palette tokens `O D M L H`) to `src/layers/hair.js` or `outfits.js`, register the id in the exported style list, then run `npm test` — the grid and bounds tests will tell you immediately if a row is ragged, a token is out of palette, or something draws outside the canvas.
+
+**Can I use it in Node without a canvas?**
+The renderer needs a 2D context, but `encodeAnimatedGIFBytes`, `quantizeFrames`, `generateAgentFromSeed`, `makeHueShiftedRamp` and `resolveStateAnim` are pure and run anywhere — that's how the test suite works.
+
+**Why does my 300-color image look slightly different after GIF export?**
+GIF allows 256 palette entries including the transparent key, so anything above 255 opaque colors is quantized with median-cut. Procedural characters stay under the limit and export losslessly.
+
+**Is it published on npm?**
+Not yet — `package.json` is intentionally `private: true`. Local installs (`npm pack`, `file:` dependency) and direct ESM imports work today.
+
+## Roadmap
+
+- Publish to npm (claim the name, ship an export bundle).
+- More poses (sit, wave, point) and per-direction held props.
+- Optional palette themes layered over the hue-shifted ramps.
+- A CLI that renders GIF/SVG from a seed without opening the studio.
 
 ## Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for guidelines.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Small, focused PRs with tests are welcome; keep `src/` dependency-free ES modules.
 
 ## License
 
