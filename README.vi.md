@@ -52,7 +52,7 @@
 
 ## Điểm nổi bật
 
-- **0 KB ảnh ngoài.** Không sprite sheet, atlas hay font cần tải. Nhân vật lắp từ 12 layer pixel bằng code, giữ sắc nét ở 3×, 5× hay 8× nhờ `image-rendering: pixelated`.
+- **Không có ảnh sprite nào.** Không sprite sheet, atlas hay file ảnh. Nhân vật lắp từ 12 layer pixel bằng code, giữ sắc nét ở 3×, 5× hay 8× nhờ `image-rendering: pixelated`. (Trang studio có tự host 3 font chữ nhỏ — xem bên dưới — nhưng bản thân engine chỉ cần thư mục `src/`.)
 - **Dải màu 16-bit hue-shifted.** Truyền màu hex bất kỳ, `src/palette.js` sinh dải 5 sắc độ (sáng ngả ấm, tối ngả lạnh, viền có sắc độ) thay vì pha đen/trắng bệt màu. Màu sai rơi về mặc định chứ không hoá đen.
 - **Vô hạn agent nhất quán.** 8 preset có sẵn, tùy biến từng layer, hoặc dùng chuỗi `seed` (ID agent, tên session, hostname) — cùng seed luôn ra cùng nhân vật.
 - **Cắm vào stack nào cũng được.** Là custom element chuẩn: HTML thuần, React, Next.js, Vue, Svelte, Electron, Tauri, browser extension.
@@ -74,7 +74,7 @@ npm test      # node --test                   →  26 test, không dependency
 Studio là site tĩnh — không cần server, không cần build runtime:
 
 ```bash
-npm run build     # → dist/  (index.html, studio/, src/, robots.txt — 13 file, 165 KB)
+npm run build     # → dist/  (index.html, studio/, src/, robots.txt — 22 file, 264 KB)
 npm run preview   # build rồi serve dist/ tại http://localhost:8765
 ```
 
@@ -85,13 +85,13 @@ npx vercel          # deploy bản preview
 npx vercel --prod   # deploy production
 ```
 
-`.vercelignore` giữ `tests/`, `legacy/`, `docs/`, `types/` và các file Markdown ngoài bản upload, nên deployment chỉ phục vụ 13 file runtime. Đã kiểm trên bản build: `/tests/...`, `/legacy/...`, `/README.md` trả 404 còn `/`, `/studio/*`, `/src/*` trả 200.
+`.vercelignore` giữ `tests/`, `legacy/`, `docs/`, `types/` và các file Markdown ngoài bản upload, nên deployment chỉ phục vụ 22 file runtime. Đã kiểm trên bản build: `/tests/...`, `/legacy/...`, `/README.md` trả 404 còn `/`, `/studio/*`, `/src/*` trả 200.
 
 **Mọi static host** khác đều dùng được — trỏ vào `dist/` sau khi `npm run build`: nginx, Cloudflare Pages, GitHub Pages, S3 + CDN. Yêu cầu duy nhất là file `.js` được serve đúng MIME JavaScript (host nào cũng làm đúng).
 
 ## Studio
 
-`index.html` là workbench 3 tab, dùng đúng engine mà thư viện xuất ra:
+`index.html` là workbench 3 tab, dùng đúng engine mà thư viện xuất ra. Giao diện mang đúng tinh thần giấy-mực của [luandnh.com](https://luandnh.com) và FivBuk — nền giấy ấm `#faf8f3`, mực `#14181d`, một màu nhấn gạch `#b8412b`, serif Newsreader + sans Be Vietnam Pro + mono JetBrains Mono (tự host, subset latin + tiếng Việt) — và logo rái cá/chữ L của Luân ở góc trên.
 
 | Composer & layer inspector | Seed gallery |
 | --- | --- |
@@ -398,9 +398,12 @@ Mọi trình duyệt evergreen có ES modules, custom elements v1, Canvas 2D, `B
 
 ```text
 pixel-agent/
-├── index.html                    # Vỏ Studio (nạp studio/studio.css + studio/studio.js)
+├── index.html                    # Vỏ Studio (nạp studio/fonts.css, studio/studio.css, studio/studio.js)
 ├── studio/
-│   ├── studio.css                # CSS giao diện Studio
+│   ├── studio.css                # Theme giấy-mực + CSS giao diện Studio
+│   ├── fonts.css                 # @font-face cho 3 font tự host
+│   ├── fonts/                    # Newsreader, Be Vietnam Pro, JetBrains Mono (woff2, OFL)
+│   ├── logo.svg                  # Logo rái cá + chữ L (cũng là favicon)
 │   └── studio.js                 # Composer, layer inspector, seed gallery, virtual office
 ├── src/
 │   ├── palette.js                # Sinh dải màu 5 sắc độ hue-shifted (có cache) + PRNG theo seed
@@ -450,7 +453,7 @@ CI (`.github/workflows/ci.yml`) chạy `npm test` trên Node 22 cho mọi push v
 ## Câu hỏi thường gặp
 
 **Có thật là 0 KB asset không?**
-Đúng — file duy nhất cần lúc runtime là các ES module trong `src/`. Ảnh PNG trong `legacy/` và ảnh chụp README chỉ là tài liệu.
+Với engine thì đúng — file duy nhất cần lúc runtime là các ES module trong `src/` (24,7 KB sau gzip). Trang studio thêm 6 file woff2 font chữ (86 KB, SIL OFL) để dùng chung typography với luandnh.com/FivBuk; engine không hề nạp chúng. PNG trong `legacy/`, `docs/screenshots/` và `studio/logo.svg` là tài liệu/thương hiệu.
 
 **Sao lưới là 24×28 mà không phải 16×16 hay 32×32?**
 24×28 đủ cho mặt chibi 12px với 3px tóc hai bên, cộng đầu 13 hàng + thân 9 hàng + chân 6 hàng; buffer `24×46` thêm 18px headroom cho mũ, halo và FX.

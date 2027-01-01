@@ -124,7 +124,7 @@ function applyStudio() {
   const activeLayerCount = Object.values(studio.visibleLayers).filter(Boolean).length;
   document.getElementById('state-badge').textContent = studio.state;
   document.getElementById('stage-meta').textContent =
-    `24×28 native • ${activeLayerCount}/12 layers • ${studio.scale}x (${CANVAS_W * studio.scale}×${CANVAS_H * studio.scale}px)`;
+    `24×28 grid + 18px headroom • ${activeLayerCount}/12 layers • ${studio.scale}x → ${CANVAS_W * studio.scale}×${CANVAS_H * studio.scale}px`;
 
   updateEmbedCode();
   renderLayerInspector();

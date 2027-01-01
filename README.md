@@ -52,7 +52,7 @@
 
 ## Why Pixel Agent
 
-- **0 KB of external assets.** No sprite sheets, atlases or fonts to download. Every character is assembled live from 12 procedural pixel layers at crisp integer scale, so it stays sharp at 3×, 5× or 8× with `image-rendering: pixelated`.
+- **Zero sprite assets.** No sprite sheets, atlases or image files. Every character is assembled live from 12 procedural pixel layers at crisp integer scale, so it stays sharp at 3×, 5× or 8× with `image-rendering: pixelated`. (The studio page does self-host three small text webfonts — see below — but the engine itself needs nothing but `src/`.)
 - **Hue-shifted 16-bit ramps.** Give it any hex color and `src/palette.js` derives a 5-shade ramp (warmer highlights, cooler shadows, tinted outline) instead of dull black/white shading. Invalid colors fall back to a safe default instead of turning black.
 - **Infinite deterministic agents.** Eight curated presets, free per-layer customization, or a `seed` string (agent id, session name, hostname) that always produces the same character.
 - **Fits existing stacks.** A standard custom element: plain HTML, React, Next.js, Vue, Svelte, Electron, Tauri, browser extensions.
@@ -74,7 +74,7 @@ npm test      # node --test                   →  26 tests, zero dependencies
 The studio is a static site — no server, no runtime build step:
 
 ```bash
-npm run build     # → dist/  (index.html, studio/, src/, robots.txt — 13 files, 165 KB)
+npm run build     # → dist/  (index.html, studio/, src/, robots.txt — 22 files, 264 KB)
 npm run preview   # build + serve dist/ on http://localhost:8765
 ```
 
@@ -85,13 +85,13 @@ npx vercel          # preview deployment
 npx vercel --prod   # production
 ```
 
-`.vercelignore` keeps `tests/`, `legacy/`, `docs/`, `types/` and Markdown out of the upload, so the deployment only serves the 13 runtime files. Verified against the built output: `/tests/...`, `/legacy/...` and `/README.md` return 404 while `/`, `/studio/*` and `/src/*` return 200.
+`.vercelignore` keeps `tests/`, `legacy/`, `docs/`, `types/` and Markdown out of the upload, so the deployment only serves the 22 runtime files. Verified against the built output: `/tests/...`, `/legacy/...` and `/README.md` return 404 while `/`, `/studio/*` and `/src/*` return 200.
 
 **Any static host** works the same way — point it at `dist/` after `npm run build`: nginx, Cloudflare Pages, GitHub Pages, S3 + CDN. The only requirement is that `.js` files are served with a JavaScript MIME type, which every mainstream host does.
 
 ## The studio
 
-`index.html` is a three-tab workbench built on the same engine the library exposes:
+`index.html` is a three-tab workbench built on the same engine the library exposes. It wears the same paper-editorial skin as [luandnh.com](https://luandnh.com) and FivBuk — warm paper `#faf8f3`, ink `#14181d`, a single rust accent `#b8412b`, Newsreader display serif + Be Vietnam Pro UI sans + JetBrains Mono metadata (self-hosted, latin + vietnamese subsets) — and carries Luân's otter/L mark in the masthead.
 
 | Composer & layer inspector | Seed gallery |
 | --- | --- |
@@ -398,9 +398,12 @@ Any evergreen browser with ES modules, custom elements v1, Canvas 2D, `Blob`/`UR
 
 ```text
 pixel-agent/
-├── index.html                    # Studio shell (loads studio/studio.css + studio/studio.js)
+├── index.html                    # Studio shell (loads studio/fonts.css, studio/studio.css, studio/studio.js)
 ├── studio/
-│   ├── studio.css                # Studio UI styles
+│   ├── studio.css                # Paper-editorial theme + studio UI styles
+│   ├── fonts.css                 # @font-face for the three self-hosted families
+│   ├── fonts/                    # Newsreader, Be Vietnam Pro, JetBrains Mono (woff2, OFL)
+│   ├── logo.svg                  # Otter + L brand mark (also the favicon)
 │   └── studio.js                 # Composer, layer inspector, seed gallery, virtual office
 ├── src/
 │   ├── palette.js                # Hue-shifted 5-shade ramp generator (cached) + seeded PRNG
@@ -450,7 +453,7 @@ CI (`.github/workflows/ci.yml`) runs `npm test` on Node 22 for every push to `ma
 ## FAQ
 
 **Is it really 0 KB of assets?**
-Yes — the only files required at runtime are the ES modules in `src/`. The PNGs under `legacy/` and the README screenshots are documentation.
+For the engine, yes — the only files it needs at runtime are the ES modules in `src/` (24.7 KB gzipped). The studio page adds six woff2 text-font subsets (86 KB, SIL OFL) so it can share the luandnh.com/FivBuk typography; the engine never loads them. The PNGs under `legacy/`, `docs/screenshots/` and `studio/logo.svg` are documentation/branding.
 
 **Why 24×28 and not 16×16 or 32×32?**
 24×28 fits a 12px chibi face with 3px side hair and a 13-row head + 9-row torso + 6-row legs; the `24×46` buffer adds 18px of headroom for hats, halos and FX.
