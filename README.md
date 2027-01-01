@@ -380,6 +380,7 @@ Measured on headless Chromium, no GPU, Node 22:
 | Render + 5× blit | ~0.71 ms per drawn frame |
 | 21 idle agents (studio page) | ≈ 3.6% of one CPU core |
 | Engine size (`src/`, 10 ESM files) | 97 KB raw / 24.7 KB gzipped |
+| Studio page, cold load | 19 requests, 115 KB on the wire (brotli, fonts included) |
 
 These are measurements, not guarantees — cost scales linearly with the number of visible agents and their FPS.
 

@@ -380,6 +380,7 @@ exportAnimatedGIF(el.engine.captureFrames('state'), 7, 'agent.gif', 4);
 | Render + blit 5× | ~0,71 ms/frame được vẽ |
 | 21 agent idle (trang studio) | ≈ 3,6% một nhân CPU |
 | Kích thước engine (`src/`, 10 file ESM) | 97 KB thô / 24,7 KB gzip |
+| Trang studio, tải lạnh | 19 request, 115 KB trên đường truyền (brotli, tính cả font) |
 
 Đây là số đo thực tế, không phải cam kết — chi phí tăng tuyến tính theo số agent hiển thị và FPS của chúng.
 
